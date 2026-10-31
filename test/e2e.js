@@ -186,7 +186,8 @@ async function testTakenAndGuest() {
 // ---- statisztika íródik a stats.json-be ----
 async function testStatsRecorded() {
   log('--- Bűnügyi nyilvántartás (stats.json) ---');
-  const before = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'));
+  // friss klónban még nincs stats.json (gitignore-olt) – az üres nyilvántartás is jó kiindulás
+  const before = fs.existsSync(STATS_FILE) ? JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')) : {};
 
   const clients = [];
   for (let i = 0; i < 3; i++) clients.push(await connect());

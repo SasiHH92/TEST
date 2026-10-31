@@ -26,6 +26,8 @@ data/cardfeedback.json.*.tmp
 data/bugreports.json
 data/activity.json
 data/bugreports.json.*.tmp
+data/courts.json
+data/courts.json.*.tmp
 data/bugimages/
 
 # helyi adatbázis-másolatok (scripts/db-backup.js): jelszó-hash-eket tartalmaznak
