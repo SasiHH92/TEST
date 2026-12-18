@@ -59,7 +59,7 @@ async function pages() {
       const t = text(await (await fetch(full.base + '/adatkezeles')).text());
       for (const piece of ['Ki az adatkezelő', 'Teszt Elek', 'jogalap', 'szerződés teljesítése', 'jogos érdek', 'hozzájárulás', 'Megőrzés', 'scrypt', 'Render', 'Neon', 'Cloudflare', 'Resend', 'Discord', 'Google', 'Ko-fi',
         'Frankfurt, EU', 'Adattovábbítás', 'Sütik és helyi tárolás', 'Nem használunk analitikai', 'Gyermekek és fiatalok', 'legalább 16 évesnek', 'vendégként', 'Adataim letöltése', 'Fiók törlése', 'egy hónapon belül',
-        'Nemzeti Adatvédelmi és Információszabadság Hatóság', 'ugyfelszolgalat@naih.hu', 'legfeljebb 14 napig', 'Jelszavak', 'privát üzenet', 'Hibajelentések', 'Moderáció']) {
+        'Nemzeti Adatvédelmi és Információszabadság Hatóság', 'ugyfelszolgalat@naih.hu', 'legutóbbi ' + require('../storage').BACKUP_KEEP + ' adatbázis-mentést', 'Jelszavak', 'privát üzenet', 'Hibajelentések', 'Moderáció']) {
         assert.ok(t.toLowerCase().includes(piece.toLowerCase()), 'hiányzik: ' + piece);
       }
     });

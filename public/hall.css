@@ -1,0 +1,21 @@
+/* A színpad marad a HUD mögött. A kameramenü külön réteg, az eredeti nézet hiba esetén azonnal elérhető. */
+#hallLobby {position:relative;z-index:2}
+.kbHall {position:relative;height:clamp(215px,39dvh,460px);overflow:hidden;border-radius:10px;background:#1f1312}
+.kbHall canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.kbHall canvas:active {cursor:grabbing}
+#stage>.kbHall {position:absolute;inset:0 var(--rail,0px) 0 0;height:auto;border-radius:0}
+#stage:has(.kbHall:not([hidden])) #courtCamera {visibility:hidden}
+.hallTools {position:absolute;top:7px;left:8px;display:flex;gap:4px;z-index:4}
+.hallTools>* {background:#241c1aef;color:#ffdfa0;border:1px solid #b78a54;border-radius:7px;font:700 13px system-ui;height:34px;padding:0 9px;cursor:pointer}
+.hallTools select {width:105px}
+#hallLobby:has(.kbHall[hidden]) {height:48px}
+#screen-game .hallTools {top:var(--hallTop);left:6px;z-index:5}
+@media(max-height:520px),(max-width:700px){
+ #screen-game .hallTools>* {height:30px;font-size:12px;padding:0 5px}
+ #screen-game .hallTools select {width:80px}
+}
+#stage:has(.kbHall:not([hidden])) :is(#stagePlates,#judgeBubble,#stageSpeaker,#courtFocus) {visibility:hidden!important;pointer-events:none}
+body[data-court-major] #screen-game .hallTools {visibility:hidden}
+/* Alacsony kijelzőn a hírszalag a lap végére gördül, a kamerát szabadon hagyja. */
+@media(max-height:520px) { #screen-lobby .ticker {position:relative;bottom:auto} }
+body.watch-mode .hallTools {display:none!important}

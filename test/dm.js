@@ -14,7 +14,7 @@ const crypto = require('crypto');
 const io = require('socket.io-client');
 
 const root = path.resolve(__dirname, '..');
-const PORT = 3191, BASE = 'http://127.0.0.1:' + PORT;
+const PORT = Number(process.env.DM_PORT || 3191), BASE = 'http://127.0.0.1:' + PORT;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kamu-dm-'));
 const DMS_FILE = path.join(tmp, 'dms.json');
 const sockets = [];

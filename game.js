@@ -631,6 +631,16 @@ class Game {
     return true;
   }
 
+  returnToLobby(byId) {
+    if (this.phase !== PHASES.GAME_OVER || this.hostId() !== byId) return false;
+    this.clearTimers();
+    this.phase = PHASES.LOBBY;
+    this.roundData = null;
+    this.lobbyNotice = null;
+    this.broadcast();
+    return true;
+  }
+
   restartGame(byId, automatic = false) {
     if (this.phase !== PHASES.GAME_OVER || (!automatic && this.hostId() !== byId)) return false;
     if (this.activePlayers().length < 3) {

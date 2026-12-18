@@ -17,6 +17,28 @@ function test(name, fn) {
   catch (e) { failed++; console.error('FAIL: ' + name + '\n  ' + (e && e.stack || e)); }
 }
 
+test('Csak a házigazda térhet vissza a ranglistáról, az automatikus újrakezdés megszűnik, a dupla kattintás hatástalan', () => {
+  const g = mkGame(3);
+  try {
+    assert.equal(g.returnToLobby('u0'),false);
+    g.clearTimers();
+    g.phase = 'game_over';
+    g.players.get('u1').score = 7;
+    g.scheduleAutomatic('new_game', () => g.restartGame(g.hostId(),true));
+    assert.equal(g.returnToLobby('u1'),false);
+    assert.ok(g.autoAdvance);
+    assert.equal(g.returnToLobby('u0'),true);
+    assert.equal(g.returnToLobby('u0'),false);
+    assert.equal(g.phase,'lobby');
+    assert.equal(g.roundData,null);
+    assert.equal(g.autoAdvance,null);
+    assert.equal(g.players.get('u1').score,7);
+    g.startGame(null,'u0');
+    assert.equal(g.round,1);
+    assert.equal(g.players.get('u1').score,0);
+  } finally { g.dispose(); }
+});
+
 function mkGame(n, settings = {}) {
   const g = new Game('GS', { to: () => ({ emit: () => {} }), emit: () => {} });
   for (let i = 0; i < n; i++) g.addPlayer('u' + i, 'Játékos' + i, 'bírói kalap', i === 0);

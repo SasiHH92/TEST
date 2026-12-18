@@ -418,6 +418,8 @@
     juror: 'JÓ ÍTÉLET', challenge: 'SIKERES KIHÍVÁS', favorite: 'KÖZÖNSÉGKEDVENC'
   };
   function anchorFor(pid, judgeId) {
+    const pos = window.kbHallAnchor?.(pid);
+    if(pos) return {left:pos.x,top:pos.y,width:0};
     const q = (sel) => { const e = document.querySelector(sel); const r = e && e.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
     let r = q('#stagePlates .stage-plate[data-pid="' + cssEsc(pid) + '"]');
     if (!r && pid === judgeId) r = q('#judgePlate');

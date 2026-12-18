@@ -36,6 +36,7 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
   const legend = require('../data/players.json').players[0].nev;
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => { localStorage.kb_helpSeen = '1'; localStorage.kb_introSeen = '1'; });
     const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });

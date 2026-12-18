@@ -1961,6 +1961,7 @@ fetch('/api/config', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)
 }).catch(() => { /* marad: nincs bot */ });
 
 function renderLobby() {
+  displayHall(null);
   updateQrBox(); // a QR minden lobby-megjelenítésnél élesben álljon
   const host = S.hostId === MY.playerId;
   $('#hostSettings').classList.toggle('hidden', !host);
@@ -2301,6 +2302,15 @@ function idleVars(pid) {
   const h = parseInt(hashStr(String(pid || '')).slice(-4), 36) % 1000;
   return { seed: (h / 1000 * 8).toFixed(2), dur: (5.2 + (h % 37) / 37 * 3).toFixed(2) };
 }
+function displayHall(speaker) {
+  if (!S || !window.kbHall) return;
+  window.kbHall({
+    phase: S.phase,
+    speaker,
+    players: S.players.map(({id,name,avatar}) => ({id,name,avatar,role:roleOfPid(id)}))
+  });
+}
+
 function renderStage() {
   const stage = $('#stage');
   const slots = $('#stageSlots');
@@ -2400,6 +2410,8 @@ function renderStage() {
   const objectionSpeaker = (S.phase === 'objection' && objData && objData.phase === 'defense')
     ? objData.speakerId : null;
   const liveSpeakerPid = objectionSpeaker || speakerPid;
+  displayHall(liveSpeakerPid || S.juryQuestion?.picks.find(p => !p.done)?.targetId ||
+    (['accusation','challenge_review','objection','verdict'].includes(S.phase) ? S.currentJudgeId : null));
   // A bíró teljes fényerejű, és saját névcímkéje van.
   const judgeEl = $('#judge');
   if (judgeEl) {
@@ -3153,7 +3165,7 @@ function renderPhaseContent() {
       html += '</div>'; // results-scroll vége
       html += '<div class="fixed-actions">';
       if (S.hostId === MY.playerId) {
-        html += '<button class="btn big" id="btnNewGame">ÚJ TÁRGYALÁS</button>';
+        html += '<button class="btn big" id="btnNewGame">ÚJ TÁRGYALÁS</button><button class="btn small" id="btnLobbyAgain">LOBBI</button>';
         if (S.autoAdvance) html += '<button class="btn small ghost" id="btnStopAuto">MEGÁLLÍT</button>';
       }
       html += '<button class="btn small ghost" id="btnLeaveAfter">KILÉPÉS</button></div>';
@@ -3222,6 +3234,7 @@ function renderPhaseContent() {
   if (recordBtn) recordBtn.addEventListener('click', downloadRecord);
   const nextR = $('#btnNextRound');
   if (nextR) nextR.addEventListener('click', () => socket.emit('next_round'));
+  $('#btnLobbyAgain')?.addEventListener('click', () => socket.emit('return_lobby'));
   const newG = $('#btnNewGame');
   if (newG) newG.addEventListener('click', () => {
     LS.setItem('kb_code', MY.code);
@@ -3285,6 +3298,8 @@ const MAX_FLYING_EMOJI = 14; // egyszerre ennyi reakció repülhet: sok játéko
 // legfeljebb 2 pop él (sok reakció se tegye olvashatatlanná a színpadot), globálisan a MAX_FLYING_EMOJI korlát érvényes. A szerver sebességkorlátja változatlan.
 const REACT_POPS_PER_PLAYER = 2;
 function reactionAnchor(pid) {
+  const pos = window.kbHallAnchor?.(pid);
+  if(pos) return pos;
   if (!pid || !S) return null;
   const sel = (q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { e, r } : null; };
   const id = (window.CSS && CSS.escape) ? CSS.escape(String(pid)) : String(pid).replace(/["\\]/g, '');

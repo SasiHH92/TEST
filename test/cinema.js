@@ -671,7 +671,8 @@ async function partMain(browser) {
         const pops = [...document.querySelectorAll('#reactionLayer .react-pop[data-pid="' + pid + '"]')];
         const slot = document.querySelector('#stageSlots .stage-slot[data-pid="' + pid + '"]'), sr = slot.getBoundingClientRect(), img = slot.querySelector('.st-base').getBoundingClientRect();
         const pr = pops[pops.length - 1].getBoundingClientRect();
-        const near = { dx: Math.abs((pr.left + pr.width / 2) - (img.left + img.width / 2)), above: pr.top <= sr.top + sr.height * 0.35 };
+        const pos = window.kbHallAnchor?.(pid);
+        const near = pos ? {dx:Math.abs(pr.left+pr.width/2-pos.x),above:pr.top<=pos.y+10} : { dx: Math.abs((pr.left + pr.width / 2) - (img.left + img.width / 2)), above: pr.top <= sr.top + sr.height * 0.35 };
         const kinds = { sparks: pops[0].querySelectorAll('.rp-sparks i').length, emoji: pops[0].querySelector('.rp-emoji').textContent, anim: getComputedStyle(pops[0]).animationName };
         const others = S.players.filter((p) => p.id !== pid); let sent = 0; for (let i = 0; i < 40; i++) { if (flyEmoji('🔥', others[i % others.length].id) !== false) sent++; }
         const total = document.getElementById('reactionLayer').children.length;

@@ -49,6 +49,7 @@
   <meta name="apple-mobile-web-app-title" content="Kamu Bíróság">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/hall.css">
 </head>
 <body>
   <!-- ===================== EGYSZERI BEVEZETŐ (intro.js, csak első indításkor) ===================== -->
@@ -118,7 +119,7 @@
       <div class="auth-slogan"><strong>KI A BŰNÖS?</strong><span>KATTINTS. VÁLASSZ. TÁRGYALJ. NEVESS.</span></div>
       <div class="aw-cta">
         <button id="authContinue" type="button" class="auth-guest aw-card aw-continue hidden"><small>ÜDV ÚJRA A TEREMBEN</small><b>FOLYTATÁS MINT <b id="authContinueName"></b></b><span class="aw-go" aria-hidden="true">→</span></button>
-        <button id="authGuest" type="button" class="auth-guest aw-card aw-guest"><small>IDÉZÉS · MEGJELENNI KÖTELES</small><b>JÁTÉK VENDÉGKÉNT</b><i>Regisztráció nélkül, azonnal a teremben</i><span class="aw-go" aria-hidden="true">→</span></button>
+        <button id="authGuest" type="button" class="auth-guest aw-card aw-guest"><small>IDÉZÉS · MEGJELENNI KÖTELES</small><b>JÁTÉK VENDÉGKÉNT</b><i>A beszédhez lépjetek közös hívásba, például Discordon!</i><span class="aw-go" aria-hidden="true">→</span></button>
         <p id="awLive" class="aw-live" aria-live="polite"><span class="aw-live-dot" aria-hidden="true"></span><b>ÉLŐ</b> <span class="aw-live-txt">a terem nyitva</span></p>
       </div>
       </div>
@@ -551,7 +552,7 @@
       <section id="courtPanel" class="court-panel hidden" aria-live="polite"></section>
 
       <!-- Plakátfal -->
-      <div class="board">
+      <div class="board"><div id="hallLobby"></div>
         <h2 class="board-title">KÖRÖZÉS – A TEREMBEN TARTÓZKODÓK</h2>
         <div id="lwSeats" class="lw-seats" aria-live="polite"></div>
         <div id="pinWall" class="pin-wall"></div>
@@ -746,6 +747,7 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/avatar-roles.js"></script>
   <script src="/badges.js"></script>
+  <script defer src="/hall.js"></script>
   <script src="/client.js"></script>
   <script src="/auth.js"></script>
   <script src="/shop.js"></script>

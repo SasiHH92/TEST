@@ -15,6 +15,7 @@
     "test:rules": "node test/rules.js",
     "test:rooms": "node test/room-sockets.js",
     "test:bots": "node test/e2e-bots.js",
+    "test:hall": "node test/hall.js && node test/hall-input.js",
     "test:browser": "node test/browser-check.js",
     "test:auth": "node test/auth.js",
     "test:shop": "node test/shop.js && node test/quests.js",

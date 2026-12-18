@@ -83,7 +83,7 @@ app.use(clientIp.middleware);
 app.disable('x-powered-by');
 // Játékbeli hang (BÉTA): WebRTC, a játékosok között közvetlenül. Élesen (Render) alapból KI; a KB_VOICE=1 / 0 felülírja.
 // Bekapcsolva a mikrofon a saját oldalon engedélyezett (Permissions-Policy: microphone=(self)), egyébként tiltott.
-const VOICE_ENABLED = process.env.KB_VOICE ? process.env.KB_VOICE === '1' : !process.env.RENDER;
+const VOICE_ENABLED = process.env.KB_VOICE === '1';
 app.use(securityHeaders({ microphone: VOICE_ENABLED }));
 // Legendás kártya igénylése: a kódot a LEGEND_SECRET-ből számoljuk (a titkot a tulajdonos állítja be a tárhelyen, a kódban nincs).
 const LEGEND_SECRET = process.env.LEGEND_SECRET || '';
@@ -1073,7 +1073,7 @@ function isRateLimited(socket, evt) {
     if (!w.warned) {
       w.warned = true;
       try { socket.emit('host_warning', { message: '⚠️ Túl sok kérés egy pillanat alatt – próbáld újra!' }); } catch (e) { /* */ }
-      console.warn('rate limit elérve:', socket.id, evt);
+      console.warn('Socket.IO sebességkorlát elérve');
     }
     return true;
   }
@@ -1105,7 +1105,6 @@ function attachStats(game) {
 }
 
 io.on('connection', (socket) => {
-  console.log('connected:', socket.id);
 
   // Minden eseménykezelő védve: egy hiba soha ne döntse le a szervert,
   // csak naplózzuk és szólunk a kliensnek. A rate limit is itt van bekötve.
@@ -1116,7 +1115,7 @@ io.on('connection', (socket) => {
     try {
       fn(...args);
     } catch (err) {
-      console.error('HIBA a(z) "' + evt + '" eseménykezelőben:', err);
+      console.error('HIBA a(z) "' + evt + '" eseménykezelőben:', err?.name);
       errors.record('socket', err, { event: evt });
       try { socket.emit('host_warning', { message: '⚠️ Belső hiba történt (“' + evt + '”). Próbáld újra!' }); } catch (e2) { /* */ }
     }
@@ -1452,7 +1451,7 @@ io.on('connection', (socket) => {
     game.dispose();
     rooms.delete(code);
     refreshAds();
-    console.log('room removed (abandoned):', code);
+    console.log('room removed (abandoned)');
   }
 
   // ---- Szoba létrehozása ----
@@ -1755,6 +1754,12 @@ io.on('connection', (socket) => {
     if (game) game.nextAfterResults(sess.playerId);
   });
 
+  safeOn('return_lobby', (...args) => {
+    const sess = sockets.get(socket.id);
+    const ok = sess && rooms.get(sess.code)?.returnToLobby(sess.playerId);
+    findAck(args)?.(ok ? { ok: true } : { error: 'Csak a házigazda térhet vissza a ranglistáról.' });
+  });
+
   safeOn('new_game', (...args) => {
     const ack=findAck(args);
     const sess=sockets.get(socket.id);
@@ -1878,12 +1883,11 @@ io.on('connection', (socket) => {
           if (g && g.activePlayers().length === 0 && !courts.forRoom(sess.code)) {
             g.dispose();
             rooms.delete(sess.code);
-            console.log('room removed:', sess.code);
+            console.log('room removed');
           }
         }, 10 * 60 * 1000);
       }
     }
-    console.log('disconnected:', socket.id);
   });
 });
 
@@ -1898,18 +1902,18 @@ setInterval(() => {
     if (game.activePlayers().length === 0 && now - (game.lastActivityAt || 0) > ROOM_EMPTY_LIFETIME_MS && !courts.forRoom(code)) {
       game.dispose();
       rooms.delete(code);
-      console.log('room removed (idle):', code);
+      console.log('room removed (idle)');
     }
   }
 }, 60 * 1000).unref();
 
 // ---------- a szerver váratlan hibái ne állítsák le a folyamatot ----------
 process.on('uncaughtException', (err) => {
-  console.error('uncaughtException (a szerver fut tovább):', err);
+  console.error('uncaughtException (a szerver fut tovább):', err?.name);
   errors.record('process', err, { type: 'uncaughtException' });
 });
 process.on('unhandledRejection', (err) => {
-  console.error('unhandledRejection (a szerver fut tovább):', err);
+  console.error('unhandledRejection (a szerver fut tovább):', err?.name);
   errors.record('process', err, { type: 'unhandledRejection' });
 });
 
@@ -1917,8 +1921,8 @@ process.on('unhandledRejection', (err) => {
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err && (err.type === 'entity.parse.failed' || err.type === 'entity.too.large')) return res.status(400).json({ error: 'Érvénytelen kérés.' });
-  console.error('HTTP hiba:', req.method, req.path, err && err.message);
-  errors.record('http', err, { path: req.path, method: req.method });
+  console.error('HTTP hiba:', req.method, err?.name);
+  errors.record('http', err, { path: req.route?.path || '-', method: req.method });
   res.status(500).json({ error: 'Belső hiba történt. Próbáld újra később.' });
 });
 
