@@ -14,6 +14,7 @@ try {
   process.exit(1);
 }
 const { BotManager, BOT_NAMES, BOT_AVATAR } = require('./bots');
+const { selectable: selectableAvatars } = require('./public/avatar-roles');
 
 const PHASES = {
   LOBBY: 'lobby',
@@ -196,7 +197,6 @@ class Game {
   // ---------- játékos kezelés ----------
 
   addPlayer(playerId, name, avatar, isHost) {
-    void BOT_AVATAR; // (a bot avatar a addBot-ban állítódik)
     const existing = this.players.get(playerId);
     if (existing) {
       existing.name = String(name || existing.name).slice(0, 20) || existing.name;
@@ -268,7 +268,9 @@ class Game {
     const existing = new Set(Array.from(this.players.values()).map((p) => p.name));
     const name = BOT_NAMES.find((n) => !existing.has(n)) || ('Bot ' + (this.players.size + 1));
     const id = 'bot_' + Math.random().toString(36).slice(2, 9);
-    const player = this.addPlayer(id, name, BOT_AVATAR, false);
+    const taken = new Set(Array.from(this.players.values(), p => p.avatar));
+    const avatar = selectableAvatars().find(a => !taken.has(a)) || BOT_AVATAR;
+    const player = this.addPlayer(id, name, avatar, false);
     player.isBot = true;
     if (this.phase === PHASES.LOBBY) {
       this.broadcast();

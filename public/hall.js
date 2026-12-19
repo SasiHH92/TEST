@@ -10,6 +10,21 @@
   tools.className = 'hallTools';
   tools.innerHTML = '<select aria-label="Kameranézet"><option value="">Kamera</option><option>Bíró</option><option>Ügyész</option><option>Vádlott</option><option>Esküdtek</option></select><button title="Vissza az alapnézetbe" aria-label="Vissza az alapnézetbe">↺ Alap</button><button></button>';
   const [views,reset,mode] = tools.children;
+  // Fekvő telefonon a fázispanel az egész középső területet kitöltheti.
+  const compact = views.cloneNode(true);
+  compact.className = 'hallCompact';
+  compact.add(new Option('Vissza az alapnézetbe'));
+  compact.add(new Option('Egyszerű nézet'));
+  compact.onchange = () => {
+    const index = compact.selectedIndex;
+    compact.selectedIndex = 0;
+    if(index === 6) mode.click();
+    else {
+      if(simple) mode.click();
+      preset(index === 5 ? 0 : index);
+    }
+  };
+  document.querySelector('#screen-game .info-bar').insertBefore(compact,document.getElementById('btnMute'));
   const ctx = canvas.getContext('2d');
   const clamp = (x,a,b) => Math.min(b,Math.max(a,x));
   const images = new Map(), fingers = new Map();
@@ -26,6 +41,7 @@
   reset.onclick = () => preset(0);
   function toggle(value) {
     simple = hall.hidden = views.hidden = reset.hidden = value;
+    compact.options[6].textContent = simple ? '3D terem' : 'Egyszerű nézet';
     mode.textContent = simple ? '3D terem' : 'Egyszerű';
     if (!simple) refresh();
   }
@@ -52,6 +68,7 @@
   }
   const resize = new ResizeObserver(refresh);
   for (const id of ['roleBanner','accusationTicker','judgeWatchBar']) resize.observe(document.getElementById(id));
+  document.getElementById('accusationTicker').addEventListener('transitionend',refresh);
   resize.observe(canvas);
   canvas.onwheel = e => {
     e.preventDefault();
@@ -98,18 +115,21 @@
   function draw(now) {
     anchors.clear();
     const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(2,devicePixelRatio);
-    canvas.width = w*ratio; canvas.height = h*ratio;
-    ctx.scale(ratio,ratio);
+    if (canvas.width !== Math.floor(w*ratio)) canvas.width = w*ratio;
+    if (canvas.height !== Math.floor(h*ratio)) canvas.height = h*ratio;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
     const lobby = state.phase === 'lobby', voting = state.phase === 'verdict_vote';
     // A kamera 13 egység sugarú íven mozog. A zoom csak a látószöget változtatja.
-    const focal = Math.min(w*.92,h * (lobby ? 1.84 : 1.55))*zoom;
+    const low = !lobby && h<=520 && w>h;
+    const center = h * (lobby ? .52 : low ? .485 : .54);
+    const focal = Math.min(w*.92,h * (lobby ? 1.84 : low ? 1.34 : 1.55))*zoom;
     const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
     function project(x,y,z) {
       x -= cx; z -= cz; y -= 1.5;
       const forward = x*sy+z*cy;
       const depth = 13-forward*cp-y*sp;
       const scale = focal/Math.max(.15,depth);
-      return [w/2+(x*cy-z*sy)*scale,h * (lobby ? .52 : .54)+(forward*sp-y*cp)*scale,scale,depth];
+      return [w/2+(x*cy-z*sy)*scale,center+(forward*sp-y*cp)*scale,scale,depth];
     }
     function face(points,color) {
       ctx.fillStyle = color; ctx.beginPath();
@@ -144,9 +164,10 @@
     flat(-6,.01,-5,12,16,'#d4a45f'); flat(-5.9,.02,-5,11.8,16,'#792f32');
     flat(-5.7,.03,-5,11.4,16,'#bb8355'); flat(-5.65,.04,-5,11.3,16,'#68262c');
     const queue = [], labels = [];
-    function desk(x,y,z,width,lit) {
+    function desk(x,y,z,width,lit,sides='both') {
       const l=x-width/2,r=x+width/2;
-      for(const side of [l,r]) face([[side,0,z],[side,0,z-.85],[side,y,z-.85],[side,y,z]],'#392019');
+      const edges = sides==='both' ? [l,r] : sides==='left' ? [l] : sides==='right' ? [r] : [];
+      for(const side of edges) face([[side,0,z],[side,0,z-.85],[side,y,z-.85],[side,y,z]],'#392019');
       panel(l,0,z,width,y,'#43221a');
       panel(l+.08,.08,z,width-.16,y-.16,lit?'#e7ac39':'#996237');
       panel(l+.13,.13,z,width-.26,y-.26,'#643322');
@@ -161,26 +182,48 @@
     }
     const add = (x,z,paint) => queue.push({depth:project(x,1,z)[3],paint});
     add(0,-3,()=>desk(0,2,-3,5,false));
-    for (const x of [-5,-3,2,4]) add(x,.14,()=>desk(x,.92,.14,1.94,false));
     const jury = state.players.filter(p => p.role==='juror').length;
+    const rows = jury>6 ? 2 : 1;
+    const columns = Math.ceil(jury/rows);
+    const platform = jury>3 ? .32 : 0;
+    const rise = rows===1 ? 0 : lobby ? 1.08 : .24;
+    for (const x of [-5,-3,2,4]) add(x,.14,()=>desk(x,.92+platform,.14,1.94,false));
     let nextSeat=0;
     const people = state.players.map(p => {
-      if (seats[p.role]) return {p,pos:seats[p.role]};
-      const index=nextSeat++, row=Math.floor(index/6);
-      const count=Math.min(6,jury-row*6);
-      return {p,pos:[(index%6-(count-1)/2)*1.58,0,2.1+row*2.1]};
+      if (seats[p.role]) {
+        const [x,y,z] = seats[p.role];
+        return {p,pos:[x,y || platform,z]};
+      }
+      const index=nextSeat++, row=Math.floor(index/columns);
+      const count=Math.min(columns,jury-row*columns);
+      return {p,pos:[(index%columns-(count-1)/2)*1.58,row ? 0 : rise,2.1+row*2.1]};
     });
-    for(let i=0;i<Math.max(1,Math.ceil(jury/6));i++) add(0,3+i*2.1,()=>desk(0,.84,3+i*2.1,9.7,voting));
+    // Forgatáskor a hosszú pad közelebbi és távolabbi részei külön takarják az alakokat.
+    for(let row=0;row<rows;row++) {
+      const z=3+row*2.1;
+      for(let i=0;i<6;i++) {
+        const x=(i-2.5)*1.58;
+        add(x,z,()=>desk(x,.84+(row ? 0 : rise),z,1.58,voting,i===0?'left':i===5?'right':'none'));
+      }
+    }
     for(const {p,pos:[x,y,z]} of people) add(x,z,()=>{
       const [u,v,s] = project(x,y,z), active = p.id === state.speaker;
-      const img = picture(p), height = s*(p.role==='juror'?1.95:2.55);
+      const img = picture(p), height = s*(p.role==='juror'?(lobby?1.95:1.75):2.55);
       anchors.set(p.id,{x:u,y:v-height-5});
       if (active || (voting && p.role==='juror')) {
         const glow=ctx.createRadialGradient(u,v-height*.62,0,u,v-height*.62,height*.82);
         glow.addColorStop(0,'#ffef9a');glow.addColorStop(1,'#ffb94600');
         ctx.fillStyle=glow;ctx.fillRect(u-height,v-height*1.5,height*2,height*2);
       }
-      if (img?.naturalWidth) ctx.drawImage(img,u-height*.375,v-height,height*.75,height);
+      if (img?.naturalWidth && img.src.includes('/avatars/')) {
+        // A portré négyzetes, a szerepképpel ellentétben nem átlátszó.
+        const radius = height*.28;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(u,v-height*.67,radius,0,2*Math.PI); ctx.clip();
+        ctx.drawImage(img,u-radius,v-height*.67-radius,2*radius,2*radius);
+        ctx.restore();
+      }
+      else if (img?.naturalWidth) ctx.drawImage(img,u-height*.375,v-height,height*.75,height);
       else {ctx.font=s+'px serif';ctx.fillStyle='#ffda87';ctx.fillText('♟',u,v-s);}
       labels.push(()=>{
         const size=clamp(s*.22,10,16), width=clamp(s*1.49,47,158);

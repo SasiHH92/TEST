@@ -19,3 +19,10 @@ body[data-court-major] #screen-game .hallTools {visibility:hidden}
 /* Alacsony kijelzőn a hírszalag a lap végére gördül, a kamerát szabadon hagyja. */
 @media(max-height:520px) { #screen-lobby .ticker {position:relative;bottom:auto} }
 body.watch-mode .hallTools {display:none!important}
+.hallCompact {display:none}
+@media (orientation:landscape) and (max-height:520px) {
+  #screen-game .hallTools {display:none}
+  body:not(.watch-mode) #screen-game .hallCompact {display:block;flex:0 0 80px;width:80px;height:30px;padding:0 4px;border:1px solid #b78a54;border-radius:6px;color:#ffdfa0;background:#241c1a;font:700 12px system-ui}
+  #screen-game .info-bar .volume {display:none}
+  #screen-game #gameCode {min-height:26px;line-height:26px}
+}

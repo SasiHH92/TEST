@@ -15,16 +15,21 @@ A kiindulás a SasiHH92/TEST main ága, 1282de0. A fejlesztési ág release/kamu
 
 Node 24 alatt a gyökérben npm ci, a külön botcsomaghoz npm ci --prefix discord-bot szükséges. A böngészőkhöz használható a node node_modules/playwright-core/cli.js install webkit chrome-for-testing parancs. A CHROMIUM_PATH a Chrome futtatható fájljára mutathat. A tesztkörnyezet ne tartalmazzon éles környezeti változókat vagy adatfájlokat.
 
-PowerShellben az első terminálban indíts helyi szervert.
+### Privát előnézet saját gépen
+
+Telepített függőségekkel az alábbi parancs indítja az előnézetet.
 
 ```powershell
-$env:HOST='127.0.0.1'
-$env:PORT='3482'
-$env:KB_LOBBY_BOTS='1'
-node server.js
+npm run preview:hall
 ```
 
-A második terminálban az npm run test:hall két ellenőrzést futtat. A test/hall.js Chrome és két WebKit munkamenettel belép, választ, csatlakozik, kamerát forgat, frissít, két kört játszik, visszatér a lobbiba és új játékot kezd. A test/hall-input.js érintési eseményekkel, görgővel és letiltott hall.js betöltéssel ellenőriz egy meghívós, botokkal 12 főre töltött szobát. A HALL_SHOTS=1 csak elkülönített, kitalált adatokkal használható. A képsor a QA_SCREENSHOTS könyvtárba kerül. A teljes eredeti csomaghoz a package.json test és test:* parancsait egymás után futtasd, a tesztek több portot újrahasználnak. A test:rules további 31 csoportot indít.
+Nyisd meg a [helyi játékot](http://127.0.0.1:3482/). Vendégként nyiss szobát, adj hozzá két botot, majd indíts gyors játékot. A botok a szabad karakterek közül választanak. Külön böngészőprofilokból valódi játékosokat is csatlakoztathatsz. A cím csak ezen a számítógépen működik. Másik eszközről a helyi meghívó és a QR-kód sem érhető el.
+
+Az előnézet saját ideiglenes könyvtárat használ. Nem olvassa a projekt .env fájlját, és az indító nem adja át a szervernek az éles kulcsokat. Leállításhoz nyomj Ctrl+C-t az indító terminálban. Új indításkor a helyi fiókok és szobák üres állapotból indulnak. A valódi üzemeltetői adatok és külső szolgáltatások hiányoznak ebből a példányból.
+
+### Ismételhető próbák
+
+Az `npm run test:hall` automatikusan külön helyi tesztszervert indít a 3483-as porton, és két ellenőrzést futtat. A test/hall.js Chrome és két WebKit munkamenettel belép, választ, csatlakozik, kamerát forgat, frissít, két kört játszik, visszatér a lobbiba és új játékot kezd. A test/hall-input.js érintési eseményekkel, görgővel és letiltott hall.js betöltéssel ellenőriz egy meghívós, botokkal 12 főre töltött szobát. A HALL_SHOTS=1 csak elkülönített, kitalált adatokkal használható. A képsor a QA_SCREENSHOTS könyvtárba kerül. A teljes eredeti csomaghoz a package.json test és test:* parancsait egymás után futtasd, a tesztek több portot újrahasználnak. A test:rules további 31 csoportot indít.
 
 ## Üzemeltetés és visszaállítás
 

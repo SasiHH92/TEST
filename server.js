@@ -34,7 +34,7 @@ const {createModeration} = require('./moderation');
 const {cleanText} = require('./textclean');
 const {budapestDate, weekStart, msUntilWeekReset} = require('./quests');
 const lb = require('./leaderboard');
-loadAuthEnvironment(path.join(__dirname,'.env'));
+if (process.env.KB_NO_DOTENV !== '1') loadAuthEnvironment(path.join(__dirname,'.env'));
 
 // Tartós tárolás: ha van DATABASE_URL, a fiókok / statisztika / avatárok az adatbázisból töltődnek vissza,
 // MIELŐTT bármit beolvasnánk. Ez a szerver saját indítási lépése, ezért független attól, hogy a tárhely

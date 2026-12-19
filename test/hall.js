@@ -1,8 +1,8 @@
 'use strict';
-// Futtatás helyi szerver mellett: PORT=3482 HOST=127.0.0.1 node server.js
+// Futtatás helyi szerver mellett: npm run preview:hall
 const {chromium,webkit} = require('playwright-core');
 const assert = require('node:assert/strict');
-const base='http://127.0.0.1:3482';
+const base='http://127.0.0.1:'+Number(process.env.KB_HALL_TEST_PORT || 3482);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
   const browsers=[],pages=[],errors=[];
@@ -83,7 +83,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
       }
       if(phase==='game_over') break;
       if(phase==='verdict_vote' && n===2 && await landscape.isVisible('.kbHall canvas')){
-        await landscape.locator('.hallTools button:last-child').click();
+        await landscape.selectOption('.hallCompact',{index:6});
         await landscape.waitForSelector('.kbHall canvas',{state:'hidden'});
       }
       if(phase==='prep'&&!rejoined){
@@ -113,7 +113,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     assert.ok(seen.has('2 game_over') && seen.has('1 verdict') && seen.has('2 verdict') && seen.has('1 objection'));
     assert.equal(votes.size,2);
     await host.click('#btnLobbyAgain');
-    await landscape.click('.hallTools button:last-child');
+    await landscape.click('#hallLobby .hallTools button:last-child');
     for(const p of pages)await p.waitForSelector('#hallLobby canvas');
     await host.click('#btnStartGame');await host.waitForFunction(()=>S.round===1&&S.phase==='accusation');
     assert.deepEqual(errors,[]);

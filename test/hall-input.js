@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
       const p=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
       await p.addInitScript(()=>{localStorage.kb_introSeen='1';localStorage.kb_helpSeen='1'});
       if(i===1)await p.route('**/hall.js',r=>r.abort());
-      await p.goto('http://127.0.0.1:3482/'+(code?'?room='+code:''));
+      await p.goto('http://127.0.0.1:'+Number(process.env.KB_HALL_TEST_PORT || 3482)+'/'+(code?'?room='+code:''));
       await p.tap('#authGuest');await p.tap('#btnNewSuspect');
       await p.fill('#guestName','Rajzteszt'+i);await p.tap('#btnGuestGo');
       if(!code)await p.tap('#btnCreate');
@@ -38,6 +38,11 @@ const assert=require('node:assert/strict');
       await p.waitForFunction(n=>S.players.length===n,n,{timeout:5000});
     }
     await p.waitForSelector('canvas[data-people="12"]');
+    assert.ok(await p.evaluate(()=>{
+      const bots=S.players.filter(p=>p.isBot);
+      return bots.length===10 && bots.every(b=>kbAvatarRoles.isSelectable(b.avatar)) &&
+        new Set(bots.map(b=>b.avatar)).size===bots.length;
+    }), 'A botok különböző játszható figurákat kapnak');
     await p.tap('#btnStartGame');
     await fallback.waitForSelector('#screen-game.active #courtCamera');
     await p.waitForSelector('#stage canvas[data-people="12"]');

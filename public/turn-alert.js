@@ -38,7 +38,7 @@
   }
   const vibrateOn = () => { try { return localStorage.getItem('kb_vibrate') !== '0'; } catch (_) { return true; } };
   function alertNow(text) {
-    try { if (vibrateOn() && navigator.vibrate) navigator.vibrate([140, 70, 140]); } catch (_) { /* nem támogatott */ }
+    try { if (vibrateOn() && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate) navigator.vibrate([140, 70, 140]); } catch (_) { /* nem támogatott */ }
     try { if (window.kbSound && window.kbSound.play) window.kbSound.play('ding'); } catch (_) { /* a hang nem kötelező */ }
     try { if (typeof showToast === 'function') showToast(text); } catch (_) { /* */ }
   }
