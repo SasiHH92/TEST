@@ -50,6 +50,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/hall.css">
+<link rel="stylesheet" href="/shop.css">
 </head>
 <body>
   <!-- ===================== EGYSZERI BEVEZETŐ (intro.js, csak első indításkor) ===================== -->
@@ -254,7 +255,7 @@
 
     <section class="name-section legends-section" aria-labelledby="legendsTitle">
       <h2 id="legendsTitle" class="section-title"><span>A LEGENDÁS TESZTELŐK</span></h2>
-      <p class="section-sub">Akik segítettek a játék létrejöttében. Kattints a sajátodra, és játssz vele!</p>
+      <p class="section-sub">Köszönjük a próbaköröket és a hibajelzéseket!</p>
       <div id="mugGrid" class="mug-grid"></div>
     </section>
     <button id="btnNameBack" class="btn small ghost">↩ VISSZA</button>
@@ -353,14 +354,15 @@
   <div id="shopModal" class="avatar-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
     <div class="avatar-panel shop-panel">
       <div class="shop-head">
-        <h2 id="shopTitle">Bolt és napi küldetések</h2>
-        <div class="shop-wallet" title="A pogácsa a napi küldetésekből jár">🍪 <b id="shopWallet">0</b> <span>pogácsa</span></div>
-        <button id="shopClose" type="button" class="btn small ghost">BEZÁR ✕</button>
+        <span class="shop-seal" aria-hidden="true"></span>
+        <h2 id="shopTitle">Bírósági bolt</h2>
+        <div class="shop-wallet" title="A pogácsa a napi küldetésekből jár"><i class="pogacsa" aria-hidden="true"></i><b id="shopWallet">0</b> <span>pogácsa</span></div>
+        <button id="shopClose" type="button" aria-label="Bezárás" title="Bezárás">×</button>
       </div>
       <div class="shop-tabs" role="tablist">
-        <button id="shopTabQuests" type="button" role="tab" class="shop-tab" aria-selected="true">📜 NAPI KÜLDETÉSEK <i id="shopQuestBadge" class="shop-badge hidden"></i></button>
-        <button id="shopTabShop" type="button" role="tab" class="shop-tab" aria-selected="false">🛒 BOLT</button>
-        <button id="shopTabWardrobe" type="button" role="tab" class="shop-tab" aria-selected="false">🎽 SZEKRÉNYEM <i id="shopWardrobeCount" class="shop-badge hidden"></i></button>
+        <button id="shopTabShop" type="button" role="tab" class="shop-tab" aria-selected="false">Bolt</button>
+        <button id="shopTabWardrobe" type="button" role="tab" class="shop-tab" aria-selected="false">Szekrényem <i id="shopWardrobeCount" class="shop-badge hidden"></i></button>
+        <button id="shopTabQuests" type="button" role="tab" class="shop-tab" aria-selected="true">Napi küldetések <i id="shopQuestBadge" class="shop-badge hidden"></i></button>
       </div>
       <div id="shopBody" class="shop-body"></div>
       <p id="shopMessage" class="auth-form-message" role="status" aria-live="polite"></p>

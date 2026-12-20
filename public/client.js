@@ -1293,7 +1293,8 @@ function legendCosFor(name, base) {
   if (!acc || !acc.legend || acc.legend !== name) return base;
   const r = REGISTRY.find((x) => x.nev === name);
   if (!r || !r.keret) return base;
-  return { ...(base || {}), frame: r.keret, ...(r.hatter ? { bg: r.hatter } : {}), labelText: 'LEGENDA' };
+  // A szerverhez hasonlóan a szekrényben kiválasztott tárgy az elsődleges.
+  return { frame: r.keret, ...(r.hatter ? { bg: r.hatter } : {}), labelText: 'LEGENDA', ...base };
 }
 
 // A bejelentkezett fiók saját kártyájának adatai (a profilból).
@@ -1324,6 +1325,33 @@ function mugCardShell(name, taken, chosen, extraClass) {
     });
   }
   return card;
+}
+
+// Csak a nyilvános tablót szűrjük. A névfoglalás, a profil és a szekrény
+// továbbra is a teljes nyilvántartást használja.
+const HIDDEN_ON_TESTER_BOARD = new Set(['2CORE', 'H3roMarci']);
+const TESTER_LAUREL = '<span class="tester-laurel" aria-hidden="true">' + '<i></i>'.repeat(6) + '</span>';
+
+function testerCardHtml(r, name, badge, taken) {
+  const picture = AVATARS.includes(r.avatar)
+    ? '<img src="' + avatarSrc(r.avatar) + '" alt="" decoding="async">'
+    : escapeHtml(name.charAt(0).toUpperCase());
+  const awards = window.kbBadges ? window.kbBadges.html(r.stats, 3, 'mug-badges') : '';
+  return '<span class="tester-crest">' +
+      '<span class="tester-rank">LEGENDA</span>' +
+      '<span class="tester-medal">' + TESTER_LAUREL +
+        '<span class="tester-seal" aria-hidden="true">' + picture + '</span>' + TESTER_LAUREL + '</span>' +
+      (badge ? '<span class="tester-tag">' + escapeHtml(badge) + '</span>' : '') +
+    '</span>' +
+    '<span class="tester-name">' + escapeHtml(name) + '</span>' +
+    '<span class="tester-title">' + escapeHtml(r.titulus || '') + '</span>' +
+    awards +
+    '<span class="mug-stats">' +
+      '<span>Elítélve <b>' + (Number(r.stats?.bunos) || 0) + '×</b></span>' +
+      '<span>Felmentve <b>' + (Number(r.stats?.artatlan) || 0) + '×</b></span>' +
+    '</span>' +
+    (taken ? '<span class="mug-taken"><span>' + (r.claimed ? 'A gazdájáé' : 'Játékban') + '</span></span>'
+      : '<span class="mug-pick">Választom</span>');
 }
 
 function renderMugGrid() {
@@ -1383,7 +1411,7 @@ function renderMugGrid() {
 
   REGISTRY.forEach((r) => {
     // A legenda gazdájának a saját profil-szakaszban van a kártyája; másnak az igényelt kártya zárolt (csak a gazdája használhatja).
-    if (window.kbAccount && window.kbAccount.legend === r.nev) return;
+    if (HIDDEN_ON_TESTER_BOARD.has(r.nev) || window.kbAccount?.legend === r.nev) return;
     const locked = !!r.claimed;
     const taken = TAKEN_NAMES.includes(r.nev) || locked;
     // A [TAG] a jelvény: a névtábláról a jelvény-címkére kerül.
@@ -1391,11 +1419,13 @@ function renderMugGrid() {
     const badge = r.jelveny || (tagMatch ? tagMatch[1] : '');
     const cleanName = r.nev.replace(/\s*\[[^\]]+\]\s*/, '').trim();
     // A legendás tesztelők egyedi kerettel és LEGENDA felirattal jelennek meg (nem a sima NYILVÁNTARTÁS).
-    const legend = r.keret ? { frame: r.keret, ...(r.hatter ? { bg: r.hatter } : {}), labelText: 'LEGENDA' } : null;
-    const card = mugCardShell(cleanName, taken, CHOSEN && CHOSEN.nev === r.nev, cosmeticClasses(legend).trim());
-    card.innerHTML = mugCardHtml({
-      name: cleanName, badge, title: r.titulus, stats: r.stats, avatar: r.avatar, taken, locked, pick: true, cosm: legend
-    });
+    const card = mugCardShell(cleanName, taken, CHOSEN && CHOSEN.nev === r.nev, cosmeticClasses({ frame: r.keret }).trim());
+    card.innerHTML = testerCardHtml(r, cleanName, badge, taken);
+    if (taken) {
+      card.setAttribute('role', 'group');
+      card.removeAttribute('aria-disabled');
+      card.setAttribute('aria-label', cleanName);
+    }
     if (!taken) {
       card.addEventListener('click', () => {
         if (card.classList.contains('chosen')) return;

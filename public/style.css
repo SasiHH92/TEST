@@ -2870,8 +2870,146 @@ svg.pin-threads path { stroke: #b3353a; opacity: 0.7; }
   background: linear-gradient(90deg, transparent, #8a6420 35%, #8a6420 65%, transparent);
 }
 .section-sub { text-align: center; color: #e2d5b4; font-size: 14px; margin: 8px 0 20px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
-.legends-section { margin-top: 26px; }
-.legends-section .mug-grid { margin: 0 auto; }
+.legends-section {
+  margin: 26px 0 20px; padding: 18px clamp(14px, 2vw, 26px) 25px;
+  background: linear-gradient(170deg, #19191ef7, #181312f5);
+  border: 1px solid #977144; border-radius: 12px;
+  box-shadow: inset 0 0 0 5px #0e0b0b80, inset 0 0 0 6px #92774a55, 0 12px 30px #130a08a6;
+}
+.legends-section .section-title {
+  color: #ffe4a9; letter-spacing: 3px; text-shadow: 0 2px 2px #100905;
+}
+.legends-section .section-title::before, .legends-section .section-title::after {
+  height: 4px; background: none; border-block: 1px solid #b68b4d70;
+}
+.legends-section .section-sub { font: italic 16px Georgia, serif; margin: 4px 0 18px; color: #e2ccb0; }
+.legends-section .mug-grid {
+  margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 16px; max-width: none;
+}
+/* A tablón mindegyik tesztelő saját címeres fejlécet kap. Az eredeti
+   mozgó kozmetikai kerete a játékban és a saját profilján változatlan. */
+#mugGrid .mug-card {
+  --wax: #443021; --wax-light: #946435;
+  --engraving: repeating-conic-gradient(from 2deg at 50% 62%, #f9d37715 0deg 1deg, transparent 1deg 5deg);
+  --frame-c: #cfac6d;
+  min-width: 0; width: calc(25% - 12px); max-width: 292px; flex-grow: 1;
+  border: 1px solid var(--frame-c); border-radius: 7px; padding: 0 0 12px; gap: 0;
+  color: #2f251e; overflow: hidden; animation: none;
+  background:
+    repeating-linear-gradient(86deg, #683d1305 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at center, #fff7dd, #ebd8b8);
+  box-shadow: inset 0 -2px 0 #b69965, 0 5px 12px #08030599;
+}
+#mugGrid .mug-card::before { inset: 5px; border-color: #9c743d70; border-radius: 3px; z-index: 1; }
+#mugGrid .mug-card::after { content: none; }
+#mugGrid .mug-card:is(:hover, :focus-visible, .chosen):not(.taken) {
+  transform: translateY(-4px); box-shadow: 0 0 0 2px #f4cb70, 0 8px 18px #060206cf;
+}
+#mugGrid .cos-frame-pill {
+  --wax: #48151d; --wax-light: #9e3b37;
+  --engraving: repeating-linear-gradient(135deg, #ffc99714 0 1px, transparent 1px 6px),
+    linear-gradient(128deg, transparent 49%, #132438b3 49%);
+}
+#mugGrid .cos-frame-mystic {
+  --wax: #261b39; --wax-light: #695385;
+  --engraving: radial-gradient(circle, #ffe2a654 0 1px, transparent 1.2px) 0 0 / 24px 24px,
+    repeating-radial-gradient(circle at 50% 65%, #f9d37713 0 1px, transparent 1px 6px);
+}
+#mugGrid .cos-frame-recruit {
+  --wax: #12362f; --wax-light: #33705d;
+  --engraving: repeating-linear-gradient(35deg, #ffdc9314 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-35deg, #ffdc9314 0 1px, transparent 1px 9px);
+}
+.tester-crest {
+  display: grid; place-items: center; position: relative; width: 100%; padding: 14px 0 20px;
+  background: var(--engraving), radial-gradient(ellipse at top, var(--wax-light), var(--wax));
+  box-shadow: inset 0 -3px 0 #341c0e80, 0 2px 0 #b28446;
+}
+.tester-rank {
+  font: 500 11px/1.2 var(--font-disp); letter-spacing: 3px; padding-left: 3px;
+  color: #ffe2a1; display: flex; align-items: center; gap: 8px; margin-bottom: 13px;
+}
+.tester-rank::before, .tester-rank::after { content: ''; width: 16px; height: 1px; background: #e6b765a8; }
+.tester-medal { position: relative; }
+.tester-laurel { position: absolute; inset: -16%; pointer-events: none; }
+.tester-laurel::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid #eac57c;
+  clip-path: polygon(0 43%, 48% 95%, 48% 100%, 0 100%);
+}
+.tester-laurel:last-child { transform: scaleX(-1); }
+.tester-laurel i { position: absolute; inset: 0; transform: rotate(-8deg); }
+.tester-laurel i:nth-child(2) { transform: rotate(-22deg); }
+.tester-laurel i:nth-child(3) { transform: rotate(-36deg); }
+.tester-laurel i:nth-child(4) { transform: rotate(-50deg); }
+.tester-laurel i:nth-child(5) { transform: rotate(-64deg); }
+.tester-laurel i:nth-child(6) { transform: rotate(-78deg); }
+.tester-laurel i::before, .tester-laurel i::after {
+  content: ''; position: absolute; top: 40%; left: -3.5%; width: 4%; height: 11%;
+  background: linear-gradient(90deg, #f8dd98, #cb964f); border-radius: 0 95% 0 95%;
+}
+.tester-laurel i::after { left: .5%; transform: scaleX(-1); }
+.tester-seal {
+  display: grid; place-items: center; position: relative; width: 96px; height: 96px; overflow: hidden;
+  font: bold 60px/1 Georgia, serif; color: #ffe39c; text-shadow: 0 2px 0 #88521a, 0 4px 4px #150806a6;
+  background: radial-gradient(ellipse at 30% 20%, var(--wax-light), var(--wax) 80%);
+  border-radius: 50%; border: 2px solid #edc479;
+  box-shadow: 0 0 0 3px #57371b, 0 0 0 5px #dca855, 0 1px 0 6px #5a3109, 0 7px 12px #0b0406b8,
+              inset 0 3px 10px #0a0406ad, inset 0 0 0 5px #ffe2a113;
+}
+.tester-seal::after { content: ''; position: absolute; inset: 5px; border: 1px dashed #ffe0a080; border-radius: inherit; }
+.tester-seal img { width: 100%; height: 100%; object-fit: cover; }
+.tester-tag {
+  position: absolute; bottom: -8px; z-index: 1; padding: 4px 10px;
+  background: #7e2920; color: #fff3cc; border: 1px solid #e6b368;
+  box-shadow: 0 1px 3px #311b159e; font: 800 10px/1 var(--font-body); letter-spacing: 1.5px;
+}
+.tester-name {
+  margin: 14px 7px 2px; max-width: calc(100% - 14px); overflow-wrap: anywhere;
+  font: 600 26px/1.2 var(--font-disp); letter-spacing: .3px;
+}
+.tester-title { margin: 1px 9px 10px; font: italic 15px/1.2 Georgia, serif; color: #634633; }
+#mugGrid .mug-badges { margin: -2px 0 10px; gap: 6px; }
+#mugGrid .kb-badge { filter: drop-shadow(0 1px 1px #684a3061); }
+#mugGrid .kb-badge-more { background: #5f4531; color: #fff3d4; }
+#mugGrid .mug-stats {
+  width: 88%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0;
+  padding: 8px 0; margin: auto auto 10px; border-block: 1px solid #a87c416b;
+  color: #614330; font: 600 12px var(--font-body); letter-spacing: 0;
+}
+#mugGrid .mug-stats span + span { border-left: 1px solid #9a6f4261; }
+#mugGrid .mug-stats b { display: block; font: 600 20px var(--font-disp); color: #882e26; }
+#mugGrid .mug-stats span + span b { color: #205743; }
+#mugGrid .mug-taken, #mugGrid .mug-pick {
+  position: static; display: flex; justify-content: center; align-items: center; gap: 7px;
+  width: 88%; margin: 0; padding: 0; min-height: 34px; border-radius: 4px;
+  font: 600 14px var(--font-disp); letter-spacing: 1.5px; text-transform: uppercase;
+}
+#mugGrid .mug-pick { opacity: 1; background: #39291e; border-color: #633d20; box-shadow: none; color: #ffe3a3; }
+#mugGrid .mug-pick::after { content: '›'; font: 24px/1 Georgia, serif; }
+#mugGrid .mug-taken span {
+  background: none; color: #72523f; border: none; font: inherit; letter-spacing: inherit; padding: 0;
+}
+#mugGrid .mug-taken::before { content: ''; width: 8px; height: 8px; background: #8d5d3c; transform: rotate(45deg); }
+@media (max-width: 820px) {
+  .legends-section .mug-grid { gap: 12px; }
+  #mugGrid .mug-card { width: calc(50% - 6px); flex-grow: 0; }
+}
+@media (max-width: 560px), (orientation: landscape) and (max-height: 520px) {
+  .legends-section { padding: 14px 10px; border-radius: 9px; }
+  .legends-section .section-title { letter-spacing: 1.5px; gap: 5px; }
+  .legends-section .section-sub { font-size: 13px; margin-bottom: 12px; }
+  .legends-section .mug-grid { gap: 8px; }
+  #mugGrid .mug-card { width: calc(50% - 4px); padding-bottom: 9px; }
+  .tester-crest { padding: 10px 0 14px; }
+  .tester-rank { font-size: 9px; letter-spacing: 2px; margin-bottom: 10px; }
+  .tester-seal { width: 62px; height: 62px; font-size: 38px; }
+  .tester-name { font-size: 18px; margin-top: 12px; }
+  .tester-title { font-size: 13px; margin-bottom: 7px; }
+  #mugGrid .mug-stats { font-size: 11px; padding-block: 5px; margin-bottom: 6px; }
+  #mugGrid .mug-stats b { font-size: 16px; }
+  #mugGrid .mug-taken, #mugGrid .mug-pick { font-size: 12px; letter-spacing: .7px; }
+}
 
 .profile-dash {
   display: grid; grid-template-columns: minmax(230px, 270px) minmax(0, 1fr); gap: 22px; align-items: stretch;

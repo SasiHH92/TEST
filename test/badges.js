@@ -28,7 +28,8 @@ const zero = { vadlott: 0, bunos: 0, artatlan: 0, dijak: 0, jatek: 0, gyozelem: 
   let browser = null; for (const o of attempts) { try { browser = await chromium.launch({ headless: true, ...o }); break; } catch (_) { /* */ } }
   if (!browser) { console.log('SKIP: nincs böngésző.'); process.exit(0); }
   // előre feltöltött statisztika: egy legenda (a névválasztón) és egy vendég (a lobbiban)
-  const legend = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8')).players[0].nev;
+  const registry = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'players.json'), 'utf8')).players;
+  const legend = registry.find((p) => p.keret === 'frame_pill').nev;
   const f = (x) => path.join(tmp, x);
   fs.writeFileSync(f('s.json'), JSON.stringify({
     [legend]: { ...zero, jatek: 12, gyozelem: 5, bunos: 6, korok: 30, pont: 40 },
@@ -81,6 +82,8 @@ const zero = { vadlott: 0, bunos: 0, artatlan: 0, dijak: 0, jatek: 0, gyozelem: 
       await page.click('#authGuest');
       await page.waitForFunction(() => document.body.dataset.screen === 'name');
       await page.waitForFunction((n) => [...document.querySelectorAll('.mug-card')].some((c) => c.textContent.includes(n) && c.querySelector('.kb-badge')), legend, { timeout: 8000 });
+      const visible = await page.locator('#mugGrid .tester-name').allTextContents();
+      assert.deepEqual(visible, registry.map(p => p.nev).filter(n => n !== '2CORE' && n !== 'H3roMarci'), 'a tablón csak a látható legendák szerepelnek');
       const icons = await page.evaluate((n) => { const c = [...document.querySelectorAll('.mug-card')].find((x) => x.textContent.includes(n)); return [...c.querySelectorAll('.kb-badge')].map((b) => b.textContent); }, legend);
       assert.deepEqual(icons, ['👑', '🦹', '⚖️'], 'a 3 legrangosabb: ' + icons.join(' '));
     });

@@ -124,21 +124,18 @@
         '<p class="q-text">' + escapeHtml(q.text) + '</p>' +
         '<div class="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.target + '" aria-valuenow="' + q.progress + '"><i style="width:' + pct + '%"></i></div>' +
         '<div class="q-foot"><span class="q-count">' + q.progress + ' / ' + q.target + '</span>' +
-        '<span class="q-reward">+' + q.reward + ' 🍪</span>' + action + '</div></div>';
+        '<span class="q-reward">+' + q.reward + ' ' + pastry + '</span>' + action + '</div></div>';
     }).join('');
     const b = state.bonus;
     const bonus = '<div class="q-bonus' + (b.available ? ' ready' : '') + (b.claimed ? ' claimed' : '') + '">' +
-      '<span>🎁 <b>Napi bónusz:</b> mind a három küldetés jutalmának átvétele után +' + b.reward + ' 🍪</span>' +
+      '<span><b>Mindháromért jár még ' + b.reward + ' pogácsa.</b></span>' +
       (b.claimed ? '<span class="q-done">✔ ÁTVETTED</span>'
         : b.available ? '<button type="button" class="btn small q-claim" data-claim-bonus="1">BÓNUSZ ÁTVÉTELE</button>'
         : '<span class="q-wait">Előbb vedd át a három jutalmat</span>') + '</div>';
-    return '<p class="shop-info">Minden nap 3 új küldetés vár (új küldetések: <b id="shopReset">' + resetText() + '</b> múlva, éjfélkor). ' +
-      'A küldetések játék közben teljesülnek, a <b>saját fiókod nevével</b> játszva (A TE KÁRTYÁD).</p>' +
+    return '<p class="shop-info">Játssz a saját kártyáddal. A következő három küldetés éjfélkor érkezik, <b id="shopReset">' + resetText() + '</b> múlva.</p>' +
       '<div class="q-list">' + cards + '</div>' + bonus;
   }
 
-  // Vásárlás / felvétel gomb egy tárgyhoz (a listában és az előnézeti ablakban is ez jelenik meg).
-  // Ha nincs elég pogácsa, a gomb le van tiltva, és kiírjuk, mennyi hiányzik (a szerver is elutasítja a vásárlást).
   // Szezonális tárgy felirata: mikortól / meddig kapható.
   // "okt. 20" (a "-tól" / "-ig" rag közvetlenül jön utána: "okt. 20-tól", "nov. 2-ig")
   const dateHu = (iso) => { const [, m, d] = iso.split('-').map(Number); return ['', 'jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'][m] + ' ' + d; };
@@ -147,38 +144,54 @@
     return sz.emoji + ' ' + sz.nev + ' · ' + (sz.aktiv ? 'kapható ' + dateHu(sz.zar) + '-ig' : (sz.kezdodik ? dateHu(sz.kezdodik) + '-tól kapható' : 'most nem kapható'));
   }
 
+  const pastry = '<i class="pogacsa" aria-hidden="true"></i>';
+
+  // A listában és a nagy előnézetben ugyanazok a vásárlási és felvételi feltételek.
   function actionHtml(i, s) {
-    const closed = i.szezon && !i.szezon.aktiv;
-    const closedBtn = '<button type="button" class="btn small" disabled title="Szezonon kívül nem kapható">⏳ NEM KAPHATÓ MOST</button>'; // (a szezon-felirat a kártyán / az előnézetben látszik)
-    const need = i.ar - s.wallet;
-    // Feloldható tárgy (pl. Discord-háttér): nem vásárolható / ajándékozható; a fiók állapota adja, itt csak felvenni lehet.
-    if (i.feloldas) {
-      if (giftTo) return '<button type="button" class="btn small" disabled title="Ez a tárgy nem ajándékozható">🎁 NEM AJÁNDÉKOZHATÓ</button>';
-      if (s.owned.includes(i.id)) {
-        return s.equipped[i.slot] === i.id
-          ? '<button type="button" class="btn small ghost" data-unequip="' + i.slot + '">LEVESZEM</button>'
-          : '<button type="button" class="btn small" data-equip="' + i.id + '">FELVESZEM</button>';
-      }
-      return '<button type="button" class="btn small" data-unlock="' + escapeHtml(i.feloldas) + '">🔗 ÖSSZEKAPCSOLOM</button>' +
-        '<small class="it-need it-perk">A Discord-fiókod összekapcsolásával ingyen jár.</small>';
-    }
-    // Ajándék-mód: a tárgyat a kiválasztott barátnak küldjük (a saját tárgyaidtól függetlenül), a küldő fizet.
-    if (giftTo) {
-      if (closed) return closedBtn;
-      return need > 0
-        ? '<button type="button" class="btn small" data-gift="' + i.id + '" disabled title="Nincs elég pogácsád ehhez">🔒 AJÁNDÉK · ' + fmt(i.ar) + ' 🍪</button><small class="it-need">Nincs elég pogácsád: még ' + fmt(need) + ' kell</small>'
-        : '<button type="button" class="btn small" data-gift="' + i.id + '">🎁 AJÁNDÉKBA KÜLDÖM · ' + fmt(i.ar) + ' 🍪</button>';
-    }
-    if (s.owned.includes(i.id)) {
+    const owned = s.owned.includes(i.id);
+    if (!giftTo && owned) {
       return s.equipped[i.slot] === i.id
-        ? '<button type="button" class="btn small ghost" data-unequip="' + i.slot + '">LEVESZEM</button>'
-        : '<button type="button" class="btn small" data-equip="' + i.id + '">FELVESZEM</button>';
+        ? '<button type="button" class="btn small ghost" data-unequip="' + i.slot + '">Leveszem</button>'
+        : '<button type="button" class="btn small" data-equip="' + i.id + '">Felveszem</button>';
     }
-    if (closed) return closedBtn;
-    return need > 0
-      ? '<button type="button" class="btn small" data-buy="' + i.id + '" disabled title="Nincs elég pogácsád ehhez">🔒 MEGVESZEM · ' + fmt(i.ar) + ' 🍪</button>' +
-        '<small class="it-need">Nincs elég pogácsád: még ' + fmt(need) + ' kell</small>'
-      : '<button type="button" class="btn small" data-buy="' + i.id + '">MEGVESZEM · ' + fmt(i.ar) + ' 🍪</button>';
+    if (i.feloldas) {
+      if (giftTo) return '<button type="button" class="btn small" disabled>NEM AJÁNDÉKOZHATÓ</button>';
+      return '<button type="button" class="btn small" data-unlock="' + escapeHtml(i.feloldas) + '">Összekapcsolom</button>' +
+        '<small class="it-need it-perk">Discorddal ingyenes.</small>';
+    }
+    if (i.szezon && !i.szezon.aktiv) return '<button type="button" class="btn small" disabled>Szezonon kívül</button>';
+    const need = i.ar - s.wallet;
+    const label = giftTo ? 'Küldöm' : 'Megveszem';
+    return '<button type="button" class="btn small" ' + (giftTo ? 'data-gift' : 'data-buy') + '="' + i.id +
+      '" aria-label="' + label + ' ' + fmt(i.ar) + ' pogácsáért" ' + (need > 0 ? 'disabled' : '') + '>' +
+      label + ' <span class="shop-price">' + pastry + fmt(i.ar) + '</span></button>' +
+      (need > 0 ? '<small class="it-need">Még ' + fmt(need) + ' pogácsa kell.</small>' : '');
+  }
+
+  // A kis mintalapok ugyanazokat a kozmetikai osztályokat használják, mint a játékos kártyája.
+  function sample(i) {
+    const css = cosmeticClasses({ [i.slot]: i.id });
+    let content;
+    if (i.slot === 'frame' || i.slot === 'bg') {
+      content = '<span class="mug-card sample-card' + css + '">' +
+        '<span class="sample-line"></span><span class="shop-seal"></span><span class="sample-line"></span></span>';
+    } else if (i.slot === 'nameFx') {
+      content = '<span class="sample-name' + css + '"><span class="mug-name">' + escapeHtml(window.kbAccount.username) + '</span></span>';
+    } else {
+      content = '<span class="' + (i.slot === 'stamp' ? 'cos-stamp' : 'mug-label') + '">' + escapeHtml(i.text) + '</span>';
+    }
+    return '<span class="shop-sample sample-' + i.slot + '" aria-hidden="true">' + content + '</span>';
+  }
+
+  function myCard(item) {
+    const acc = window.kbAccount || {};
+    const prof = acc.profile || {};
+    const cosm = legendCosFor(acc.username, item ? previewCosmetics(item) : ownCosmetics());
+    return '<div class="mug-card mug-me shop-preview' + cosmeticClasses(cosm) + '">' + mugCardHtml({
+      label: 'A TE KÁRTYÁD', cosm, name: acc.username || 'Neved', badge: prof.jelveny || '',
+      title: prof.titulus || 'Új gyanúsított', avatar: AVATARS.includes(prof.avatar) ? prof.avatar : '', pick: false,
+      stats: PERSONAL_STATS.name === acc.username ? PERSONAL_STATS.stats : null
+    }) + '</div>';
   }
 
   // A fül szerinti tárgyak: BOLT = a vásárolható / kapható tárgyak (a legendák egyedi tárgyai nem itt vannak); SZEKRÉNY = minden, ami a tiéd.
@@ -191,13 +204,7 @@
     const s = state;
     const list = visibleItems();
     const slotName = s.catalog.slotok.find((x) => x.id === i.slot).nev;
-    const acc = window.kbAccount || {};
-    const prof = acc.profile || {};
-    const cosm = previewCosmetics(i);
-    const card = '<div class="mug-card mug-me shop-preview' + cosmeticClasses(cosm) + '">' + mugCardHtml({
-      label: 'A TE KÁRTYÁD', cosm, name: acc.username || 'Neved', badge: prof.jelveny || '',
-      title: prof.titulus || 'Új gyanúsított', avatar: AVATARS.includes(prof.avatar) ? prof.avatar : '', pick: false
-    }) + '</div>';
+    const card = myCard(i);
     const nav = list.length > 1
       ? '<div class="pop-nav"><button type="button" class="btn small ghost" data-pop-prev="1" aria-label="Előző tárgy">◀</button>' +
         '<span>' + (list.findIndex((x) => x.id === i.id) + 1) + ' / ' + list.length + '</span>' +
@@ -208,10 +215,10 @@
       '<div class="pop-info"><span class="it-top"><span class="it-slot">' + escapeHtml(slotName) + '</span><span class="it-rar">' + escapeHtml(i.ritkasag) + '</span></span>' +
       '<h3>' + escapeHtml(i.nev) + '</h3><p>' + escapeHtml(i.leiras) + '</p>' +
       (i.szezon ? '<p class="it-season">' + escapeHtml(seasonText(i.szezon)) + '</p>' : '') +
-      (giftTo ? '<p class="gift-note">🎁 Ajándék neki: <b>' + escapeHtml(giftTo.username) + '</b></p>' : '') +
-      (i.feloldas === 'legend' ? '<p class="pop-price">🌟 <b>A legendás kártyáddal jár</b> – bármikor visszaveheted</p>'
-        : i.feloldas ? '<p class="pop-price">🔗 <b>Ingyen jár</b> a Discord-fiók összekapcsolásáért</p>'
-        : '<p class="pop-price">Ára: <b>' + fmt(i.ar) + ' 🍪</b> · nálad: <b>' + fmt(s.wallet) + ' 🍪</b></p>') +
+      (giftTo ? '<p class="gift-note">Címzett <b>' + escapeHtml(giftTo.username) + '</b></p>' : '') +
+      (i.feloldas === 'legend' ? '<p class="pop-price"><b>A legendás kártyádhoz jár.</b> Bármikor visszaveheted.</p>'
+        : i.feloldas ? '<p class="pop-price"><b>Ingyen jár</b> a Discord-fiók összekapcsolásáért.</p>'
+        : '<p class="pop-price">Egyenleged <b>' + fmt(s.wallet) + ' pogácsa</b></p>') +
       '<div class="it-act">' + actionHtml(i, s) + '</div>' + nav +
       '<p id="shopPopMsg" class="auth-form-message pop-msg" role="status" aria-live="polite"></p>' +
       '<button type="button" class="btn small ghost pop-close" data-pop-close="1">' + (tab === 'wardrobe' ? 'VISSZA A SZEKRÉNYHEZ' : 'VISSZA A BOLTHOZ') + '</button></div></div>';
@@ -220,6 +227,7 @@
   function renderPop() {
     const pop = $s('#shopPop');
     const item = previewId && state ? itemById(previewId) : null;
+    for (const section of pop.parentElement.children) if (section !== pop) section.inert = !!item;
     if (!item) { pop.classList.add('hidden'); pop.innerHTML = ''; previewId = null; return; }
     pop.innerHTML = previewHtml(item);
     pop.classList.remove('hidden');
@@ -232,13 +240,15 @@
     previewId = id;
     setMessage(''); // másik tárgyra lapozva a korábbi üzenet már nem idevaló
     renderPop();
-    const focus = $s('#shopPop .btn:not([disabled])');
-    if (focus) focus.focus({ preventScroll: true });
+    $s('#shopPop').scrollTop = 0;
+    $s('#shopPop [data-pop-close]').focus({ preventScroll: true });
   }
 
   function closePreview() {
+    const origin = $s('#shopBody [data-preview="' + previewId + '"]');
     previewId = null;
     renderPop();
+    origin?.focus({ preventScroll: true });
   }
 
   function stepPreview(dir) {
@@ -255,44 +265,38 @@
     const pool = tabItems();
     const hasSeason = pool.some((x) => x.szezon);
     const usedSlots = slots.filter((x) => !wardrobe || pool.some((i) => i.slot === x.id)); // a szekrényben csak azok a helyek, ahol van tárgyad
-    if (slotFilter !== 'all' && slotFilter !== 'szezon' && !usedSlots.some((x) => x.id === slotFilter)) slotFilter = 'all';
-    const filters = [{ id: 'all', nev: 'Összes' }, ...usedSlots, ...(hasSeason ? [{ id: 'szezon', nev: '⏳ Szezonális' }] : [])].map((f) =>
-      '<button type="button" class="sf' + (slotFilter === f.id ? ' active' : '') + '" data-filter="' + f.id + '">' + escapeHtml(f.nev) + '</button>').join('');
+    if (slotFilter === 'szezon' ? !hasSeason : !usedSlots.some((x) => x.id === slotFilter)) slotFilter = 'all';
+    const filters = [{ id: 'all', nev: 'Összes' }, ...usedSlots, ...(hasSeason ? [{ id: 'szezon', nev: 'Szezonális' }] : [])].map((f) =>
+      '<button type="button" class="sf' + (slotFilter === f.id ? ' active' : '') + '" data-filter="' + f.id + '" aria-pressed="' + (slotFilter === f.id) + '">' + escapeHtml(f.nev) + '</button>').join('');
     const list = visibleItems();
     const equippedNow = wardrobe ? slots.map((sl) => { const it = items().find((x) => x.id === s.equipped[sl.id]); return it ? '<span class="wd-on"><small>' + escapeHtml(sl.nev) + '</small> <b>' + escapeHtml(it.nev) + '</b></span>' : ''; }).join('') : '';
     const empty = wardrobe
-      ? '<p class="shop-info">' + (pool.length ? 'Ebben a kategóriában még nincs tárgyad.' : 'Még nincs egyetlen tárgyad sem. Nézz be a <b>🛒 Boltba</b>, és vegyél valamit a pogácsádból!') + '</p>'
+      ? '<p class="shop-info">' + (pool.length ? 'Ebben a kategóriában még nincs tárgyad.' : 'A szekrényed még üres. A boltban szerzett tárgyaidat itt találod majd.') + '</p>'
       : '';
     const grid = list.map((i) => {
       const owned = s.owned.includes(i.id);
       const equipped = s.equipped[i.slot] === i.id;
       const slotName = slots.find((x) => x.id === i.slot).nev;
-      const previewBtn = '<button type="button" class="btn small ghost it-preview" data-preview="' + i.id + '">👁 ELŐNÉZET</button>';
-      return '<div class="it-card r-' + i.ritkasag.replace(/[^a-z]/g, '') + (owned ? ' owned' : '') + (equipped ? ' equipped' : '') + '" data-preview="' + i.id + '" tabindex="0" role="button" aria-label="' + escapeHtml(i.nev) + ' előnézete">' +
+      const previewBtn = '<button type="button" class="it-preview" data-preview="' + i.id + '" title="Előnézet" aria-label="' + escapeHtml(i.nev) + ' előnézete">' +
+        '<span class="shop-lens" aria-hidden="true"></span></button>';
+      return '<article class="it-card r-' + i.ritkasag.replace(/[^a-z]/g, '') + (owned ? ' owned' : '') + (equipped ? ' equipped' : '') + '" data-item="' + i.id + '">' +
         '<div class="it-top"><span class="it-slot">' + escapeHtml(slotName) + '</span><span class="it-rar">' + escapeHtml(i.ritkasag) + '</span></div>' +
-        '<b class="it-name">' + escapeHtml(i.nev) + (equipped ? ' <em>✔ felvéve</em>' : owned ? ' <em>a tiéd</em>' : '') + '</b>' +
+        sample(i) + '<b class="it-name">' + escapeHtml(i.nev) + (equipped ? ' <em>felvéve</em>' : owned ? ' <em>a tiéd</em>' : '') + '</b>' +
         (i.szezon ? '<span class="it-season">' + escapeHtml(seasonText(i.szezon)) + '</span>' : '') +
-        '<p class="it-desc">' + escapeHtml(i.leiras) + '</p><div class="it-act">' + previewBtn + actionHtml(i, s) + '</div></div>';
+        '<div class="it-act">' + previewBtn + actionHtml(i, s) + '</div></article>';
     }).join('');
     const giftBanner = giftTo
-      ? '<div class="gift-banner"><span>🎁 Ajándék neki: <b>' + escapeHtml(giftTo.username) + '</b>. A tárgy árát te fizeted, a tárgy az övé lesz.</span>' +
+      ? '<div class="gift-banner"><span>Az ajándékot <b>' + escapeHtml(giftTo.username) + '</b> kapja, az árát te fizeted.</span>' +
         '<button type="button" class="btn small ghost" data-gift-cancel="1">MÉGSE</button></div>'
       : '';
-    const acc = window.kbAccount || {};
-    const prof = acc.profile || {};
-    const cosm = ownCosmetics();
-    const preview = '<div class="mug-card mug-me shop-preview' + cosmeticClasses(cosm) + '">' + mugCardHtml({
-      label: 'A TE KÁRTYÁD', cosm, name: acc.username || 'Neved', badge: prof.jelveny || '',
-      title: prof.titulus || 'Új gyanúsított', avatar: AVATARS.includes(prof.avatar) ? prof.avatar : '', pick: false
-    }) + '</div>';
-    const hint = wardrobe
-      ? '<p class="shop-hint">Itt vannak a tárgyaid: a <b>megvásároltak</b> és a <b>legendás kártyáddal járó egyedi</b> tárgyak. A <b>FELVESZEM / LEVESZEM</b> gombbal cserélheted őket, nem vesznek el.</p>'
-      : '<p class="shop-hint">Bármelyik tárgynál az <b>👁 ELŐNÉZET</b> gombbal megnézheted, hogyan állna a kártyádon. Megvenni csak akkor lehet, ha van rá elég pogácsád.</p>';
-    return giftBanner + '<div class="shop-layout"><div class="shop-preview-col"><span class="profile-preview-label">A JELENLEGI KÁRTYÁD</span>' + preview + hint + '</div>' +
+    const hint = wardrobe ? 'A levett tárgyak a szekrényedben maradnak.' : 'Mutass egy tárgyra, és nézd meg a kártyádon. Kattints a képre a részletekért.';
+    return giftBanner + '<div class="shop-layout"><aside class="shop-preview-col"><h3 class="shop-try-label">Saját kártya</h3>' +
+      '<div class="shop-fitting" data-trying="">' + myCard() + '</div><p class="shop-try-desc" data-hint="' + hint + '">' + hint + '</p></aside>' +
       '<div class="shop-items">' + (equippedNow ? '<div class="wd-equipped" aria-label="Jelenleg rajtad">' + equippedNow + '</div>' : '') + '<div class="shop-filters">' + filters + '</div>' + (list.length ? '<div class="item-grid">' + grid + '</div>' : empty) + '</div></div>';
   }
 
   function render() {
+    $s('#shopTitle').textContent = giftTo ? 'Ajándékozás' : tab === 'quests' ? 'Napi küldetések' : tab === 'wardrobe' ? 'Szekrényem' : 'Bírósági bolt';
     if (!state) { $s('#shopBody').innerHTML = '<p class="shop-info">Betöltés…</p>'; return; }
     $s('#shopWallet').textContent = fmt(state.wallet);
     $s('#shopTabQuests').setAttribute('aria-selected', String(tab === 'quests'));
@@ -301,7 +305,9 @@
     const wc = $s('#shopWardrobeCount');
     if (wc) { const n = items().filter((x) => state.owned.includes(x.id)).length; wc.textContent = String(n); wc.classList.toggle('hidden', !n); }
     const body = $s('#shopBody');
-    const scroll = body.scrollTop;
+    const view = tab + '/' + slotFilter;
+    const scroll = body.dataset.view === view ? body.scrollTop : 0;
+    body.dataset.view = view;
     body.innerHTML = tab === 'quests' ? questsHtml() : shopHtml(); // (bolt és szekrény ugyanazt a rácsot használja)
     body.scrollTop = scroll;
     if (tab !== 'shop' && tab !== 'wardrobe') previewId = null;
@@ -313,6 +319,8 @@
     if (!window.kbAccount) return;
     tab = which === 'shop' ? 'shop' : which === 'wardrobe' ? 'wardrobe' : 'quests';
     previewId = null;
+    slotFilter = 'all';
+    $s('#shopBody').scrollTop = 0;
     setMessage('');
     $s('#shopModal').classList.remove('hidden');
     render();
@@ -370,7 +378,7 @@
     if (previewId && e.key === 'ArrowLeft') stepPreview(-1);
     if (previewId && e.key === 'ArrowRight') stepPreview(1);
   });
-  $s('#shopTabQuests').addEventListener('click', () => { tab = 'quests'; render(); });
+  $s('#shopTabQuests').addEventListener('click', () => { tab = 'quests'; giftTo = null; render(); });
   $s('#shopTabShop').addEventListener('click', () => { tab = 'shop'; slotFilter = 'all'; render(); });
   $s('#shopTabWardrobe').addEventListener('click', () => { tab = 'wardrobe'; slotFilter = 'all'; giftTo = null; render(); });
 
@@ -384,9 +392,25 @@
     if (t.dataset.filter) { slotFilter = t.dataset.filter; return render(); }
     if (t.dataset.preview) openPreview(t.dataset.preview);
   });
-  $s('#shopBody').addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.it-card[data-preview]')) { e.preventDefault(); openPreview(e.target.dataset.preview); }
-  });
+  // Egérrel és billentyűzettel az oldalsó kártyán is azonnal látszik a próba.
+  // A szekrény tartalmát és a valódi felszerelést kizárólag a szerver módosítja.
+  function tryOn(target) {
+    const slot = $s('#shopBody .shop-fitting');
+    if (!slot || !slot.offsetWidth || previewId) return;
+    const id = target?.closest?.('[data-item]')?.dataset.item || '';
+    if (id === slot.dataset.trying) return;
+    const item = itemById(id);
+    slot.dataset.trying = id;
+    slot.innerHTML = myCard(item);
+    const note = $s('#shopBody .shop-try-label');
+    note.textContent = item ? item.nev : 'Saját kártya';
+    const desc = $s('#shopBody .shop-try-desc');
+    desc.textContent = item ? item.leiras : desc.dataset.hint;
+  }
+  $s('#shopBody').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') tryOn(e.target); });
+  $s('#shopBody').addEventListener('pointerleave', () => tryOn(null));
+  $s('#shopBody').addEventListener('focusin', e => tryOn(e.target));
+  $s('#shopBody').addEventListener('focusout', e => tryOn(e.relatedTarget));
 
   $s('#shopPop').addEventListener('click', (e) => {
     const t = e.target.closest('button');

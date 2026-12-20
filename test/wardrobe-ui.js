@@ -56,6 +56,43 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
       assert.ok(names.length > 20, 'a bolt tárgyai megvannak');
       assert.ok(!names.some((n) => /egyedi/.test(n)), 'az egyedi tárgyak nem a boltban vannak');
     });
+    await test('Próba egérrel és billentyűvel, vásárlás és átöltözés nélkül', async () => {
+      const state = () => page.evaluate(() => {
+        const {wallet, equipped, owned} = window.kbShop.state();
+        return {wallet, equipped, owned};
+      });
+      const before = await state();
+      const frame = page.locator('[data-item="frame_emerald"]');
+      await frame.hover();
+      await page.waitForSelector('.shop-fitting .cos-frame-emerald');
+      await frame.locator('.it-preview').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('#shopPop .cos-frame-emerald');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForSelector('#shopPop .cos-frame-ruby');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#shopPop').isVisible(), false);
+      assert.deepEqual(await state(), before);
+    });
+    await test('Telefonon minden kategória kifér és a mintára kattintva megnyílik az előnézet', async () => {
+      try {
+        for (const [width, height] of [[320,568],[844,390]]) {
+          await page.setViewportSize({width,height});
+          for (const slot of ['frame','bg','nameFx','stamp','label','szezon']) {
+            await page.click('[data-filter="' + slot + '"]');
+            assert.ok(await page.locator('.it-card .shop-sample').count());
+            assert.ok(await page.locator('#shopBody').evaluate(el => el.scrollWidth <= el.clientWidth + 1), slot);
+          }
+          await page.click('[data-filter="frame"]');
+          await page.locator('.it-card').first().click();
+          await page.waitForSelector('#shopPop .cos-frame-silver');
+          await page.click('[data-pop-close]');
+        }
+      } finally {
+        await page.setViewportSize({width:1280,height:800});
+        await page.click('#shopTabShop');
+      }
+    });
     await test('SZEKRÉNYEM: fül + számláló, az egyedi keret és kártyahát ott van felvéve, a "Jelenleg rajtad" sáv mutatja', async () => {
       await page.click('#shopTabWardrobe');
       assert.equal(await page.locator('#shopTabWardrobe').getAttribute('aria-selected'), 'true');
@@ -79,6 +116,7 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
       const after = (await page.locator('#shopBody .it-name').allInnerTexts()).map((n) => n.replace(/\s+/g, ' '));
       assert.ok(after.some((n) => /egyedi keret/.test(n) && !/felvéve/.test(n)), 'az egyedi keret már nincs felvéve, de megvan: ' + after.join(' | '));
       assert.equal(after.length, 3);
+      assert.equal(await page.locator('#profileCardSlot .mug-card.cos-frame-silver').count(),1,'a saját profil a kiválasztott keretet viseli');
       // vissza az egyedire
       await page.locator('#shopBody .it-card', { hasText: 'egyedi keret' }).locator('[data-equip]').click();
       await page.waitForTimeout(700);
