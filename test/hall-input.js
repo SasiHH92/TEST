@@ -47,5 +47,34 @@ const assert=require('node:assert/strict');
     await fallback.waitForSelector('#screen-game.active #courtCamera');
     await p.waitForSelector('#stage canvas[data-people="12"]');
     console.log('PASS 12 figura és a 3D szkript nélküli vendég ugyanabban a játékban');
+    // A rajzolási hiba egyszerű nézetre kapcsolhat konzolhiba nélkül is.
+    // Méretváltáskor és minden gyorsnézetben ellenőrizzük a tényleges vásznat.
+    for (const [width,height] of [[390,844],[1366,800]]) {
+      await p.setViewportSize({width,height});
+      for (const index of [1,2,3,4,0]) {
+        const before=await canvas.getAttribute('data-camera');
+        await p.selectOption('.hallTools select',{index});
+        await p.waitForFunction(old=>{
+          const c=document.querySelector('#stage canvas[data-people="12"]');
+          return c && c.clientWidth && c.dataset.camera!==old;
+        },before,{timeout:3500});
+        const painted=await canvas.evaluate(c=>{
+          const sample=document.createElement('canvas');
+          sample.width=40;sample.height=28;
+          const context=sample.getContext('2d');
+          context.drawImage(c,0,0,40,28);
+          const pixels=context.getImageData(0,0,40,28).data;
+          let light=0,dark=0;
+          for(let i=0;i<pixels.length;i+=4){
+            if(pixels[i+3]!==255)return false;
+            if(pixels[i]>165)light++;
+            if(pixels[i]<85)dark++;
+          }
+          return light>10 && dark>10;
+        });
+        assert.ok(painted,'Üres vagy hiányos terem, szélesség '+width+', kamera '+index);
+      }
+    }
+    console.log('PASS 12 fős terem álló mobilon és asztali méretben, mind az öt nézetben');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e.message.replace(/room=[^\s]+/g,'room=…').slice(0,350));process.exitCode=1});
