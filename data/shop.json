@@ -52,6 +52,78 @@
   ],
   "targyak": [
     {
+      "id": "bg_tram",
+      "slot": "bg",
+      "nev": "Az utolsó hatos",
+      "leiras": "A tanú szerint az utolsó hatossal ment haza. A hatos egész éjjel jár.",
+      "ar": 480,
+      "ritkasag": "epikus",
+      "par": "frame_film"
+    },
+    {
+      "id": "frame_film",
+      "slot": "frame",
+      "nev": "Térfigyelő",
+      "leiras": "Kilenc méter film. Pont az a három másodperc hiányzik.",
+      "ar": 360,
+      "ritkasag": "ritka",
+      "par": "bg_tram"
+    },
+    {
+      "id": "bg_bridge",
+      "slot": "bg",
+      "nev": "Éjfél a Lánchídon",
+      "leiras": "A pesti hídfőnél még megvolt a táska.",
+      "ar": 850,
+      "ritkasag": "legendás",
+      "par": "frame_deco"
+    },
+    {
+      "id": "frame_deco",
+      "slot": "frame",
+      "nev": "Dunapalota",
+      "leiras": "A régi lift rézrácsa. Két ügyvéd közt ez is szóhoz jutott.",
+      "ar": 750,
+      "ritkasag": "epikus",
+      "par": "bg_bridge"
+    },
+    {
+      "id": "bg_files",
+      "slot": "bg",
+      "nev": "A 17-es akta",
+      "leiras": "A piros fonal a büféig vezet. A büfés már ügyvédet kért.",
+      "ar": 420,
+      "ritkasag": "ritka",
+      "par": "frame_wire"
+    },
+    {
+      "id": "frame_wire",
+      "slot": "frame",
+      "nev": "Helyszínelők",
+      "leiras": "A szalag alatt átbújni tilos. A bíró fölötte lépett át.",
+      "ar": 560,
+      "ritkasag": "epikus",
+      "par": "bg_files"
+    },
+    {
+      "id": "bg_opera",
+      "slot": "bg",
+      "nev": "Páholyjegy",
+      "leiras": "A védőbeszéd végén valaki bekiabálta, hogy ráadás.",
+      "ar": 950,
+      "ritkasag": "legendás",
+      "par": "frame_crown"
+    },
+    {
+      "id": "frame_crown",
+      "slot": "frame",
+      "nev": "Koronatanú",
+      "leiras": "A koronát visszakérjük. A vallomást már nem lehet.",
+      "ar": 1200,
+      "ritkasag": "legendás",
+      "par": "bg_opera"
+    },
+    {
       "id": "frame_silver",
       "slot": "frame",
       "nev": "Ezüst keret",

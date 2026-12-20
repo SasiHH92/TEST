@@ -142,7 +142,41 @@
 #shopModal .sample-name .mug-name { display:block; min-width:0; max-width:100%; overflow-wrap:anywhere; padding:6px 14px; text-align:center }
 @media(prefers-reduced-motion:no-preference) {
   body:not(.reduced-motion) #shopModal .it-card:is(:hover,:focus-within) .sample-card { transform:rotate(0) scale(1.05) }
-  #shopModal .it-card:not(:hover,:focus-within) .shop-sample *,#shopModal .it-card:not(:hover,:focus-within) .shop-sample *::after {animation-play-state:paused}
+  #shopModal .it-card:not(.it-pair,:hover,:focus-within) .shop-sample *,#shopModal .it-card:not(.it-pair,:hover,:focus-within) .shop-sample *::after {animation-play-state:paused}
+}
+/* Az illusztrált sorozat képeit a katalógusban is végig lehet nézni. */
+#shopModal .it-pair .sample-card {
+  height:110px; width:83px; transform:rotate(-4deg); border-radius:5px;
+}
+#shopModal .it-pair .sample-card:has(.card-scene) {
+  border:1px solid #e6c482; box-shadow:0 6px 12px #0009;
+}
+#shopModal .it-pair .sample-card:has(.card-scene)::before {content:none}
+#shopModal .sample-bg .sample-card .card-scene {opacity:1}
+.it-pair .sample-card .card-trim {--corner:23px}
+.it-pair .sample-card .shop-seal {width:35px}
+.it-pair .sample-card .sample-line {width:45%}
+.it-pair .shop-sample {
+  background:radial-gradient(ellipse at 50% 70%,var(--shelf-glow),transparent 80%),#101519;
+}
+.it-pair:has(.cos-bg-tram,.cos-frame-film) {--shelf-glow:#aa4f41}
+.it-pair:has(.cos-bg-bridge,.cos-frame-deco) {--shelf-glow:#127c80}
+.it-pair:has(.cos-bg-files,.cos-frame-wire) {--shelf-glow:#8b642f}
+.it-pair:has(.cos-bg-opera,.cos-frame-crown) {--shelf-glow:#9c253c}
+#shopModal .try-pair {
+  display:flex; text-align:left; align-items:center; gap:9px; color:#ffe2a3;
+  cursor:pointer; font:500 16px/1.3 var(--font-disp); padding:4px 0;
+}
+.try-pair input { width:18px; height:18px; flex:none; margin:0; accent-color:#e9bf73 }
+.try-pair small { display:block; font:13px/1.4 var(--font-body,system-ui); color:#e1d6bc }
+#shopModal .try-pair:has(:focus-visible) { outline:2px solid #edc975; outline-offset:3px }
+#shopBody[inert] .shop-sample *,
+#shopBody[inert] .shop-sample *::after,
+#shopBody[inert] .shop-sample *::before {animation-play-state:paused}
+@media(max-width:580px),(max-height:490px) {
+  #shopModal .it-pair .sample-card {height:91px; width:69px}
+  .it-pair .sample-card .card-trim {--corner:20px}
+  #shopModal .try-pair {font-size:14px; justify-content:center}
 }
 /* Részletek, szekrény és küldetések */
 #shopModal .shop-pop { align-items:safe center; padding:12px; background:#0b1414dc; overscroll-behavior:contain }

@@ -27,7 +27,7 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
   if (!browser) { console.log('SKIP: nincs böngésző (Edge / Chrome)'); process.exit(0); }
   const child = spawn(process.execPath, ['server.js'], {
     cwd: root,
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', AUTH_BASE_URL: BASE, LEGEND_SECRET: SECRET, DISCORD_BOT_TOKEN: '',
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', AUTH_BASE_URL: BASE, LEGEND_SECRET: SECRET, DISCORD_BOT_TOKEN: '', TESTER_POGACSA: '5000',
       AUTH_STORE_PATH: f('a.json'), KB_AVATARS_FILE: f('av.json'), KB_STATS_FILE: f('st.json'), KB_COURTS_FILE: f('c.json'), KB_DMS_FILE: f('d.json'), KB_MODERATION_FILE: f('m.json'), KB_ERRORS_FILE: f('e.json') },
     stdio: ['ignore', 'ignore', 'pipe']
   });
@@ -84,7 +84,7 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
             assert.ok(await page.locator('#shopBody').evaluate(el => el.scrollWidth <= el.clientWidth + 1), slot);
           }
           await page.click('[data-filter="frame"]');
-          await page.locator('.it-card').first().click();
+          await page.locator('[data-item="frame_silver"]').click();
           await page.waitForSelector('#shopPop .cos-frame-silver');
           await page.click('[data-pop-close]');
         }
@@ -104,7 +104,7 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
     });
     await test('Vásárolt tárgy megjelenik a szekrényben; felvéve az egyedi nem tűnik el (a szekrényben marad), és visszaváltható', async () => {
       await page.click('#shopTabShop');
-      const buy = page.locator('#shopBody [data-buy]:not([disabled])').first();
+      const buy = page.locator('#shopBody [data-buy="frame_silver"]');
       await buy.click();
       await page.waitForFunction(() => document.querySelector('#shopWardrobeCount') && document.querySelector('#shopWardrobeCount').textContent === '3', null, { timeout: 8000 });
       await page.click('#shopTabWardrobe');
@@ -122,6 +122,50 @@ async function test(name, work) { try { await work(); passed++; console.log('PAS
       await page.waitForTimeout(700);
       const back = (await page.locator('#shopBody .it-name').allInnerTexts()).map((n) => n.replace(/\s+/g, ' '));
       assert.ok(back.some((n) => /egyedi keret/.test(n) && /felvéve/.test(n)), back.join(' | '));
+    });
+    await test('A négy animált páros felpróbálása ingyenes, és a mozgás kikapcsolható', async () => {
+      await page.click('#shopTabShop');
+      const state = () => page.evaluate(() => {
+        const {wallet, equipped, owned} = window.kbShop.state();
+        return {wallet, equipped, owned};
+      });
+      const before = await state();
+      for (const [bg, frame] of [['tram','film'],['bridge','deco'],['files','wire'],['opera','crown']]) {
+        await page.click('[data-preview="bg_' + bg + '"]');
+        const card = page.locator('#shopPop .cos-bg-' + bg);
+        assert.equal(await card.locator('.card-trim').count(), 0);
+        await page.check('[data-try-pair]');
+        assert.equal(await page.locator('#shopPop .cos-frame-' + frame + ' .card-trim').count(), 1);
+        const motion = () => card.evaluate(el => [
+          getComputedStyle(el, '::after').animationName,
+          ...['::before','::after'].map(p => getComputedStyle(el.querySelector('.card-scene'),p).animationName)
+        ]);
+        const [rim,...scene] = await motion();
+        assert.notEqual(rim, 'none');
+        assert.ok(scene.some(x => x !== 'none'));
+        try {
+          await page.emulateMedia({reducedMotion:'reduce'});
+          assert.deepEqual(await motion(), ['none','none','none']);
+        } finally { await page.emulateMedia({reducedMotion:'no-preference'}); }
+        await page.uncheck('[data-try-pair]');
+        assert.equal(await card.locator('.card-trim').count(), 0);
+        await page.click('[data-pop-close]');
+      }
+      assert.deepEqual(await state(), before);
+    });
+    await test('A vásárolt páros a profilon, majd a lobbi plakátján is megjelenik', async () => {
+      for (const id of ['frame_deco','bg_bridge']) {
+        await page.click('#shopBody [data-buy="' + id + '"]');
+        await page.click('#shopBody [data-equip="' + id + '"]');
+        await page.waitForSelector('#shopBody [data-item="' + id + '"].equipped');
+      }
+      await page.click('#shopClose');
+      const both = '.cos-frame-deco.cos-bg-bridge';
+      await page.waitForSelector('#profileCardSlot .mug-card' + both);
+      await page.evaluate(() => choosePersonal(personalCard()));
+      await page.click('#btnCreate');
+      await page.waitForSelector('#pinWall .poster' + both, {state:'attached',timeout:8000});
+      assert.equal(await page.locator('#pinWall .poster' + both + ' :is(.card-trim,.card-scene)').count(), 2);
     });
     await test('Nincs JavaScript-hiba', async () => { assert.deepEqual(errs, []); });
     await ctx.close();

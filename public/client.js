@@ -1241,6 +1241,14 @@ function cosmeticClasses(c) {
 function cosmeticStampHtml(c) {
   return c && c.stampText ? '<span class="cos-stamp">' + escapeHtml(c.stampText) + '</span>' : '';
 }
+// A minta, a profil és a lobbi ugyanazokat a rétegeket kapják. A két dísz
+// egymástól független, így korábbi kerettel vagy háttérrel is használhatók.
+function cardArtHtml(c) {
+  const scene = ['bg_tram', 'bg_bridge', 'bg_files', 'bg_opera'].includes(c?.bg);
+  const trim = ['frame_film', 'frame_deco', 'frame_wire', 'frame_crown'].includes(c?.frame);
+  return (scene ? '<span class="card-scene" aria-hidden="true"></span>' : '') +
+    (trim ? '<span class="card-trim" aria-hidden="true"></span>' : '');
+}
 // A saját, felvett tárgyaim (a bolt-ablak tölti be); nélküle null.
 function ownCosm() {
   return (window.kbShop && window.kbShop.cosmetics && window.kbShop.cosmetics()) || null;
@@ -1272,7 +1280,7 @@ function mugCardHtml(o) {
     : '<span class="mug-mono" style="background:hsl(' + nameHue(name) + ',62%,44%)">' + escapeHtml(initial) + '</span>';
   const st = o.stats;
   const cosm = o.cosm || null;
-  return cosmeticStampHtml(cosm) + '<span class="mug-label">' + escapeHtml((cosm && cosm.labelText) || o.label || 'NYILVÁNTARTÁS') + '</span>' +
+  return cardArtHtml(cosm) + cosmeticStampHtml(cosm) + '<span class="mug-label">' + escapeHtml((cosm && cosm.labelText) || o.label || 'NYILVÁNTARTÁS') + '</span>' +
     mono +
     '<span class="mug-name">' + escapeHtml(name) + '</span>' +
     (o.badge ? '<span class="mug-badge">' + escapeHtml(o.badge) + '</span>' : '') +
@@ -1968,7 +1976,7 @@ function posterHtml(p, idx) {
     : '<span class="p-avatar p-mono" style="background:hsl(' + nameHue(pname) + ',62%,44%)">' + (isBot ? '🤖' : escapeHtml((pname.replace(/[^\p{L}\p{N}]/gu, '')[0] || '?').toUpperCase())) + '</span>';
   const cosm = !isBot && prof.cosm ? prof.cosm : null;
   return '<div class="poster' + cosmeticClasses(cosm) + '" style="--tilt:' + tilt + 'deg">' +
-    cosmeticStampHtml(cosm) +
+    cardArtHtml(cosm) + cosmeticStampHtml(cosm) +
     portrait +
     '<span class="p-wanted">' + (isBot ? 'HIVATALOS SZEMÉLYZET' : ((cosm && cosm.labelText) || 'KÖRÖZÉS')) + '</span>' +
     '<span class="p-name">' + escapeHtml(p.name) + '</span>' +

@@ -163,6 +163,49 @@ async function main() {
     await api.req('POST', '/api/shop/equip', { slot: own.slot, itemId: own.id }, { jar: me });
   });
 
+  await test('A nyolc új tárgy egész évben megvehető, a négy keret mind a négy kártyaháttal együtt viselhető', async () => {
+    const pairs = { frame_film: 'bg_tram', frame_deco: 'bg_bridge', frame_wire: 'bg_files', frame_crown: 'bg_opera' };
+    const frames = Object.keys(pairs), backs = Object.values(pairs);
+    const jar = api.jar();
+    assert.equal((await register(api, jar, 'Keret Kitti', 'keret@example.invalid')).status, 201);
+    const user = () => api.auth.session({ headers: { cookie: [...jar].map(([k, v]) => k + '=' + v).join('; ') } });
+    const initial = await api.req('GET', '/api/shop/state', undefined, { jar });
+    assert.equal(initial.status, 200);
+    const items = [...frames, ...backs].map((id) => {
+      const item = initial.data.catalog.targyak.find((i) => i.id === id);
+      assert.ok(item, id + ' hiányzik a katalógusból');
+      assert.equal(item.slot, frames.includes(id) ? 'frame' : 'bg', id);
+      assert.ok(!item.szezon && !item.feloldas && Number.isInteger(item.ar) && item.ar > 0, id);
+      return item;
+    });
+    for (const [frame, bg] of Object.entries(pairs)) {
+      assert.equal(items.find(i => i.id === frame).par, bg, frame + ' ajánlott kártyahátja');
+      assert.equal(items.find(i => i.id === bg).par, frame, bg + ' ajánlott kerete');
+    }
+    let wallet = items.reduce((sum, i) => sum + i.ar, 0);
+    api.auth.mutate(user().id, (u) => { u.shop = { wallet, earned: wallet }; return u; });
+    for (const { id, ar } of items) {
+      const bought = await api.req('POST', '/api/shop/buy', { itemId: id }, { jar });
+      assert.equal(bought.status, 200, id);
+      wallet -= ar;
+      assert.equal(bought.data.wallet, wallet, id);
+      assert.ok(bought.data.owned.includes(id), id);
+    }
+    const equipped = {};
+    async function equip(slot, itemId) {
+      const result = await api.req('POST', '/api/shop/equip', { slot, itemId }, { jar });
+      assert.equal(result.status, 200, itemId);
+      equipped[slot] = itemId;
+      assert.equal(result.data.wallet, 0, itemId);
+      assert.deepEqual(result.data.equipped, equipped, itemId);
+      assert.deepEqual(api.shop.cosmeticsFor(user()), equipped, itemId);
+    }
+    for (const frame of frames) {
+      await equip('frame', frame);
+      for (const bg of backs) await equip('bg', bg);
+    }
+  });
+
   await test('Hitelesített kozmetikum: csak a megvásárolt, felvett tárgy kerül a játékosokhoz', async () => {
     const user = JSON.parse(fs.readFileSync(api.file)).users.find((u) => u.email === 'bela@example.invalid');
     assert.deepEqual(api.shop.cosmeticsFor(user), { [me.cheap.slot]: me.cheap.id });
